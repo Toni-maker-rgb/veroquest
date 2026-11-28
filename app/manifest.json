@@ -1,15 +1,14 @@
 {
   "name": "Veroquest — честная RPG жизни",
   "short_name": "Veroquest",
-  "description": "Прокачай не персонажа. Прокачай себя. Индекс активов, цели, привычки и зеркало твоих действий.",
-  "start_url": "/app/",
-  "scope": "/app/",
+  "description": "Прокачай не персонажа. Прокачай себя.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#06070d",
   "theme_color": "#06070d",
   "lang": "ru",
-  "categories": ["productivity", "lifestyle", "health"],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -21,30 +20,7 @@
       "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ],
-  "screenshots": [],
-  "shortcuts": [
-    {
-      "name": "Сегодня",
-      "short_name": "Сегодня",
-      "description": "Открыть главный экран",
-      "url": "/app/?screen=today",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Цели",
-      "short_name": "Цели",
-      "description": "Открыть цели",
-      "url": "/app/?screen=goals",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "purpose": "any maskable"
     }
   ]
 }

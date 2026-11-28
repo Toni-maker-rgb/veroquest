@@ -29,7 +29,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root{
 --bg0:#06070d;--bg1:#0b0e1a;--s1:#10142a;--s2:#151b36;--s3:#1b2244;--line:#26305a;--line2:#33406e;
@@ -421,6 +420,15 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .cl-list .ci{flex:none;font-size:15px}
 .cl-list b{color:var(--ink)}
 .ver-pill{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--grn);border:1px solid rgba(45,212,160,.4);padding:2px 8px;border-radius:9px;background:rgba(45,212,160,.07)}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photo-cell{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer;background:var(--s1)}
+.photo-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-cell .p-del{position:absolute;top:4px;right:4px;background:rgba(6,7,13,.75);border:1px solid var(--line2);border-radius:8px;font-size:11px;padding:3px 6px;cursor:pointer;opacity:0;transition:.15s}
+.photo-cell:hover .p-del{opacity:1}
+.photo-cell .p-cap{position:absolute;bottom:0;left:0;right:0;font-size:9px;font-weight:700;padding:3px 6px;background:linear-gradient(0deg,rgba(6,7,13,.85),transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lightbox{position:fixed;inset:0;z-index:210;background:rgba(3,4,9,.93);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;animation:fadein .2s}
+.lightbox img{max-width:100%;max-height:74vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.lightbox .lb-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
 @media (min-width:600px){
 .cat-grid{grid-template-columns:repeat(2,1fr)}
 .stats-grid{grid-template-columns:repeat(3,1fr)}
@@ -649,7 +657,8 @@ tamperToast:'🪞 Данные были изменены извне. Восст�
 incidents:'Журнал проверок',allClear:'Нарушений не обнаружено',incidentTamper:'вмешательство в данные',incidentCode:'вмешательство в код',
 migrated:'📦 Прогресс перенесён из предыдущей версии',upgraded:'🚀 Обновлено до',recovered:'Восстановлено из резервной копии',
 watermarkHint:'Каждая копия данных подписана идентификатором аккаунта и водяным знаком.',license:'© 2026 Veroquest. Персональное использование разрешено. Копирование и распространение без разрешения запрещено.',
-syncCard:'Синхронизация и защита',syncCardSub:'Автосохранение · устройства · PIN'
+syncCard:'Синхронизация и защита',syncCardSub:'Автосохранение · устройства · PIN',
+photos:'Фотоотчёты',photoAdd:'＋ Добавить фото',photoEmpty:'Фото пока нет — добавь первый отчёт',photoCapPh:'Подпись (необязательно)',photoHint:'Фото хранятся только на этом устройстве в защищённом хранилище. Они не отправляются в сеть, не попадают в коды синхронизации и экспорт. При сжатии удаляются метаданные, включая геотеги.',photoSaved:'Фото сохранено',photoDeleted:'Фото удалено',photoErr:'Не удалось прочитать файл',photoBig:'Файл слишком большой (макс. 15 МБ)'
 },
 en:{
 today:'Today',assets:'Assets',calendar:'Calendar',goals:'Goals',profile:'Profile',
@@ -702,7 +711,8 @@ tamperToast:'🪞 Data was modified externally. The last honest backup was resto
 incidents:'Check log',allClear:'No violations detected',incidentTamper:'data tampering',incidentCode:'code tampering',
 migrated:'📦 Progress migrated from a previous version',upgraded:'🚀 Upgraded to',recovered:'Restored from backup',
 watermarkHint:'Every data copy is signed with the account ID and a watermark.',license:'© 2026 Veroquest. Personal use allowed. Copying and redistribution without permission is prohibited.',
-syncCard:'Sync & protection',syncCardSub:'Autosave · devices · PIN'
+syncCard:'Sync & protection',syncCardSub:'Autosave · devices · PIN',
+photos:'Photo reports',photoAdd:'＋ Add photo',photoEmpty:'No photos yet — add your first report',photoCapPh:'Caption (optional)',photoHint:'Photos live only on this device in protected storage. They never leave it: not in sync codes, not in exports. Compression strips metadata incl. geotags.',photoSaved:'Photo saved',photoDeleted:'Photo deleted',photoErr:'Could not read the file',photoBig:'File too large (max 15 MB)'
 }
 };
 function t(k){return (I18N[state.lang]&&I18N[state.lang][k])||I18N.ru[k]||k;}
@@ -813,7 +823,8 @@ const ACH=[
 {id:'comeback',icon:'🌅',ru:'Возвращение',en:'Comeback',dru:'Задание на следующий день после падения',den:'A task the day after a crash',f:s=>!!s.counters.comeback},
 {id:'ice',icon:'🧊',ru:'Лёд',en:'Ice',dru:'Используй заморозку',den:'Use a freeze',f:s=>!!s.counters.freezeUsed},
 {id:'sync1',icon:'🛰',ru:'Синхронист',en:'Syncer',dru:'Первая синхронизация устройств',den:'First device sync',f:s=>s.counters.syncs>=1},
-{id:'guardian',icon:'🔐',ru:'Страж',en:'Guardian',dru:'Включи PIN-защиту',den:'Enable the PIN lock',f:s=>!!s.security.pinEver}
+{id:'guardian',icon:'🔐',ru:'Страж',en:'Guardian',dru:'Включи PIN-защиту',den:'Enable the PIN lock',f:s=>!!s.security.pinEver},
+{id:'photo1',icon:'📷',ru:'Фотоисторик',en:'Photo historian',dru:'Первый фотоотчёт',den:'First photo report',f:s=>(s.counters.photos||0)>=1}
 ];
 /* ================= HELPERS ================= */
 function dayNow(){return Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000);}
@@ -883,14 +894,25 @@ if(m[2]==='G'){if(!window.DecompressionStream)throw new Error('bad');bytes=await
 const env=JSON.parse(new TextDecoder().decode(bytes));
 if(!(await verifyEnv(env)))throw new Error('bad');
 return env;}
-async function hashPin(pin,salt,alg){return alg==='sha'?sha256Hex(salt+'::'+pin):fnv64(salt+'::'+pin);}
+async function hashPin(pin,salt,alg){
+if(alg==='pbkdf2'&&subtle){try{
+const km=await subtle.importKey('raw',te.encode(pin),'PBKDF2',false,['deriveBits']);
+const bits=await subtle.deriveBits({name:'PBKDF2',salt:te.encode(salt),iterations:150000,hash:'SHA-256'},km,256);
+return hex(bits);}catch(e){}}
+if(alg==='sha')return sha256Hex(salt+'::'+pin);
+return fnv64(salt+'::'+pin);}
+/* ===== P3: прозрачное усиление старого PIN при успешном входе ===== */
+async function upgradeLockHash(pin){const lock=getLock();
+if(!lock||lock.alg==='pbkdf2'||!subtle)return;
+const hash=await hashPin(pin,lock.salt,'pbkdf2');
+try{localStorage.setItem(LOCK_KEY,JSON.stringify({salt:lock.salt,hash:hash,alg:'pbkdf2',ts:Date.now()}));}catch(e){}}
 /* ================= STATE ================= */
 function freshState(){
 const s={v:SCHEMA,lang:'ru',name:'Герой',level:1,xp:0,coins:0,onboarded:false,demo:false,sound:true,notif:false,
 reminder:{time:'19:00',lastDay:0},cats:{},tasks:{},active:{},cooldown:{},combo:{day:0,n:0},quest:null,event:null,
 streak:{n:0,best:0,lastDay:0},freezes:0,shields:0,freezeUsedDay:0,boostUntil:0,ach:{},goals:[],habits:[],days:{},
 asset:{value:1000,peak:1000,started:false,crashedEver:false,lastProcessed:0,series:[],feed:[]},
-counters:{challenges:0,fast:0,quests:0,goalsDone:0,focus:0,focusMin:0,freezeUsed:false,comeback:false,syncs:0,legacyTasks:0},
+counters:{challenges:0,fast:0,quests:0,goalsDone:0,focus:0,focusMin:0,freezeUsed:false,comeback:false,syncs:0,legacyTasks:0,photos:0},
 mirror:{dismissedDay:0},prefs:{range:30,gFilter:'all',gSort:'manual'},reroll:{},
 pomo:{mode:'focus',dur:1500,left:1500,running:false,endAt:0},
 meta:{deviceId:uid(),deviceName:guessDevice(),updatedAt:0,appVersion:APP_VERSION,lastSync:0,devices:{}},
@@ -905,7 +927,7 @@ let state=freshState();
 let MY_DEVICE_ID=state.meta.deviceId;
 let ui={screen:'today',cat:'training',day:dayNow(),monthOffset:0,drawer:null,modal:null,editNote:null,noteDraft:'',
 goalsTab:'goals',gQuery:'',noteQuery:'',charts:{},dragGoal:null,assetsHow:false,prevCoins:0,ob:{step:1,name:'',cats:[],pledge:false},
-syncCode:'',syncBusy:false,locked:false,lockErr:false,saveMode:'saved',lastSavedAt:0,lastAlg:'—',pendingToasts:[],lastTabToast:0};
+syncCode:'',syncBusy:false,locked:false,lockErr:false,saveMode:'saved',lastSavedAt:0,lastAlg:'—',pendingToasts:[],lastTabToast:0,lightbox:null};
 function hydrate(saved){const f=freshState();Object.keys(f).forEach(k=>{if(saved[k]!==undefined)f[k]=saved[k];});
 CATS.forEach(c=>{if(saved.cats&&saved.cats[c])Object.assign(f.cats[c],saved.cats[c]);});
 if(saved.tasks)Object.keys(f.tasks).forEach(id=>{if(saved.tasks[id])Object.assign(f.tasks[id],saved.tasks[id]);});
@@ -960,6 +982,22 @@ async function fillBackups(){const box=document.getElementById('backup-list');if
 const rows=await backupAll();if(ui.screen!=='sync')return;
 const el=document.getElementById('backup-list');if(!el)return;
 el.innerHTML=rows.length?rows.map(r=>'<div class="backup-row"><span>🗄</span><span class="bt">'+dtFull(r.ts)+'</span><button class="btn ghost small" data-action="restore-backup" data-ts="'+r.ts+'">'+t('restore')+'</button></div>').join(''):'<div class="hint">'+t('noBackups')+'</div>';}
+/* ================= PHOTO VAULT (local-only) ================= */
+function mediaOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej('no idb');
+const r=indexedDB.open('veroquest-media',1);
+r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('photos')){const st=db.createObjectStore('photos',{keyPath:'id'});st.createIndex('day','day');}};
+r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function photoPut(rec){const db=await mediaOpen();await new Promise((res,rej)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(rec);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();}
+async function photoList(day){const db=await mediaOpen();const rows=await new Promise((res,rej)=>{const st=db.transaction('photos').objectStore('photos');const rq=day?st.index('day').getAll(day):st.getAll();rq.onsuccess=()=>res(rq.result||[]);rq.onerror=()=>rej(rq.error);});db.close();return rows.sort((a,b)=>b.ts-a.ts);}
+async function photoGet(id){const db=await mediaOpen();const row=await new Promise((res,rej)=>{const rq=db.transaction('photos').objectStore('photos').get(id);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);});db.close();return row;}
+async function photoDel(id){const db=await mediaOpen();await new Promise((res,rej)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();}
+const photoUrlCache={};
+function photoUrl(r){if(!photoUrlCache[r.id])photoUrlCache[r.id]=URL.createObjectURL(r.blob);return photoUrlCache[r.id];}
+function clearPhotoUrls(){Object.values(photoUrlCache).forEach(u=>{try{URL.revokeObjectURL(u);}catch(e){}});Object.keys(photoUrlCache).forEach(k=>delete photoUrlCache[k]);}
+async function fillPhotos(d){const box=document.getElementById('photo-box');if(!box)return;
+const rows=await photoList(dateStr(d));
+if(!document.getElementById('photo-box'))return;
+box.innerHTML=rows.length?'<div class="photo-grid">'+rows.map(r=>'<div class="photo-cell" data-action="photo-open" data-id="'+r.id+'" role="button"><img src="'+photoUrl(r)+'" alt=""><button class="p-del" data-action="photo-del" data-id="'+r.id+'" aria-label="'+t('del')+'">🗑</button>'+(r.cap?'<span class="p-cap">'+esc(r.cap)+'</span>':'')+'</div>').join('')+'</div>':'<div class="muted" style="font-size:12px">'+t('photoEmpty')+'</div>';}
 /* ================= MERGE ================= */
 function mergeState(local,remote){
 const m=JSON.parse(JSON.stringify(local));const r=remote;const rep={goals:0,notes:0,habits:0,days:0,xp:0};
@@ -1318,6 +1356,33 @@ function deleteNote(d,id){const day=ensureDay(d);const i=day.notes.findIndex(x=>
 if(i<0)return;const removed=day.notes.splice(i,1)[0];save();snd('tap');
 showUndo(t('noteDeleted'),()=>{ensureDay(d).notes.splice(Math.min(i,ensureDay(d).notes.length),0,removed);save();render();});
 render();}
+/* ================= PHOTO PROCESSING ================= */
+function processImageFile(file){return new Promise((res,rej)=>{
+if(!file.type||file.type.indexOf('image/')!==0)return rej('type');
+if(file.size>15*1024*1024)return rej('big');
+const fr=new FileReader();
+fr.onload=()=>{const img=new Image();
+img.onload=()=>{const MAX=1280;let w=img.width,h=img.height;const k=Math.min(1,MAX/Math.max(w,h));
+w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
+const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+cv.getContext('2d').drawImage(img,0,0,w,h);
+cv.toBlob(b=>{if(!b)return rej('enc');res({blob:b,w:w,h:h});},'image/jpeg',0.72);};
+img.onerror=()=>rej('read');
+img.src=fr.result;};
+fr.onerror=()=>rej('read');
+fr.readAsDataURL(file);});}
+function handlePhotoFiles(input){const d=(ui.drawer&&ui.drawer.type==='day')?ui.drawer.d:dayNow();
+const files=Array.prototype.slice.call(input.files||[]);input.value='';
+if(!files.length)return;
+const cap=((document.getElementById('photo-cap')||{}).value||'').trim();
+let i=0;
+const next=()=>{if(i>=files.length){save();checkAch();render();toast(t('photoSaved'),'success');snd('coin');return;}
+const f=files[i++];
+processImageFile(f).then(r=>photoPut({id:uid(),day:dateStr(d),ts:Date.now(),w:r.w,h:r.h,size:r.blob.size,cap:cap,blob:r.blob}).then(()=>{
+const day=ensureDay(d);day.photos=(day.photos||0)+1;
+state.counters.photos=(state.counters.photos||0)+1;}))
+.then(next).catch(err=>{toast(err==='big'?t('photoBig'):t('photoErr'),'error');next();});};
+next();}
 /* ================= SHARE / EXPORT / IMPORT ================= */
 function copyText(txt){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast('📋 '+t('copied'),'success')).catch(()=>fallbackCopy(txt));}else fallbackCopy(txt);}
 function fallbackCopy(txt){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('📋 '+t('copied'),'success');}catch(e){toast('Error','error');}}
@@ -1351,6 +1416,7 @@ state=hydrate(b.env.data);state.meta.deviceId=MY_DEVICE_ID;registerDevice();
 postLoad();save();ui.modal=null;ui.drawer=null;snd('ice');toast(t('restored'),'success');render();}
 function wipeAll(){try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(LOCK_KEY);localStorage.removeItem('Veroquest_v2');localStorage.removeItem('LifeRPG_SaveData');localStorage.removeItem('veroquest.legacy.backup');sessionStorage.removeItem(SESS_KEY);}catch(e){}
 try{indexedDB.deleteDatabase('veroquest-vault');}catch(e){}
+try{indexedDB.deleteDatabase('veroquest-media');}catch(e){}
 state=freshState();MY_DEVICE_ID=state.meta.deviceId;
 ui.locked=false;ui.modal=null;ui.drawer=null;ui.screen='today';ui.syncCode='';
 save();toast(t('resetDone'),'ice');render();}
@@ -1478,10 +1544,10 @@ const dn=rec?rec.done:0,hasN=rec&&rec.notes&&rec.notes.length,isCr=rec&&rec.cras
 done+=dn;if(hasN)notes+=rec.notes.length;if(isCr)crash++;
 const heat=dn>0?'background:rgba(45,212,160,'+Math.min(.55,.12+dn*.11)+');border-color:rgba(45,212,160,'+Math.min(.7,.3+dn*.1)+')':'';
 let cls='cal-cell';if(d===today)cls+=' today';if(d>today)cls+=' future';if(isCr)cls+=' crash';
-const icons=(isCr?'<span>📉</span>':'')+(hasN?'<span>✎</span>':'')+(goalDue[d]?'<span>🎯</span>':'');
+const icons=(isCr?'<span>📉</span>':'')+(hasN?'<span>✎</span>':'')+(goalDue[d]?'<span>🎯</span>':'')+((rec&&rec.photos)?'<span>📷</span>':'');
 cells+='<div class="'+cls+'" style="'+heat+'" data-action="open-day" data-d="'+d+'" role="button" aria-label="'+fmtDate(d)+'"><span class="cell-num">'+dd+'</span>'+(rec&&rec.mood!==null&&rec.mood!==undefined?'<span class="cell-mood">'+MOODS[rec.mood]+'</span>':'')+'<span class="cell-icons">'+icons+'</span></div>';}
 const head='<div class="cal-head"><button class="btn icon" data-action="cal-prev" aria-label="prev">←</button><div class="cal-title">'+MONTHS_NOM[state.lang][m]+' '+y+'</div><button class="btn small ghost" data-action="cal-today">'+t('todayBtn')+'</button><button class="btn icon" data-action="cal-next" aria-label="next">→</button></div>';
-const grid='<div class="card"><div class="cal-grid">'+WD[state.lang].map(w=>'<div class="cal-wd">'+w+'</div>').join('')+cells+'</div><div class="cal-legend" style="margin-top:11px"><span><span class="sw" style="background:rgba(45,212,160,.4)"></span>'+t('legendHeat')+'</span><span>📉 '+t('legendCrash')+'</span><span>✎ '+t('legendNote')+'</span><span>🎯 '+t('legendGoal')+'</span></div></div>';
+const grid='<div class="card"><div class="cal-grid">'+WD[state.lang].map(w=>'<div class="cal-wd">'+w+'</div>').join('')+cells+'</div><div class="cal-legend" style="margin-top:11px"><span><span class="sw" style="background:rgba(45,212,160,.4)"></span>'+t('legendHeat')+'</span><span>📉 '+t('legendCrash')+'</span><span>✎ '+t('legendNote')+'</span><span>🎯 '+t('legendGoal')+'</span><span>📷 '+t('photos')+'</span></div></div>';
 const stats='<div class="cal-stats"><span class="pill" style="color:var(--grn)">✅ '+done+' '+t('monthDone')+'</span><span class="pill" style="color:var(--cyn)">✎ '+notes+' '+t('monthNotes')+'</span><span class="pill" style="color:var(--red)">📉 '+crash+' '+t('monthCrash')+'</span></div>';
 let search='';
 const q=ui.noteQuery.trim().toLowerCase();
@@ -1533,14 +1599,7 @@ return listHtml+form;}
 function renderProfile(){const s=state;
 const unlocked=ACH.filter(a=>s.ach[a.id]).length;
 const head='<div class="back-row"><div class="title">👤 '+t('profTitle')+'</div><button class="btn ghost small" data-action="share">'+t('shareBtn')+'</button></div>';
-const installBanner = '<div id="pwa-install-wrap" style="display:none"><button id="pwa-install-btn" class="btn primary full" onclick="installPWA()" style="display:none;margin-bottom:12px;background:linear-gradient(135deg,#2dd4a0,#39c6ff);border-color:transparent">📲 Установить на устройство</button></div>';
 // Показываем wrap, если браузер поддерживает PWA
-setTimeout(() => {
-  const wrap = document.getElementById('pwa-install-wrap');
-  if (wrap && 'serviceWorker' in navigator && !window.matchMedia('(display-mode: standalone)').matches) {
-    wrap.style.display = 'block';
-  }
-}, 100);
 const hero='<div class="card hero"><div class="ring-wrap">'+ringSvg(92,40,xpPct()/100,'#5b6cff','pr')+'<div class="ring-num">'+s.level+'<small>'+t('level').toUpperCase()+'</small></div></div><div class="hero-info"><div class="hero-name">'+esc(s.name)+'<button class="btn ghost small" data-action="name-open">✎</button>'+(s.demo?'<span class="demo-chip">'+t('demoProfile')+'</span>':'')+'</div><div class="xp-line"><span class="rank">'+rankName(s.level)+'</span><span class="mono">'+fmt(s.xp)+' / '+fmt(xpReq(s.level+1))+' XP</span></div><div class="bar"><div class="bar-fill xp" style="width:'+xpPct()+'%"></div></div><div class="cat-meta" style="margin-top:8px"><span>🪙 '+fmt(s.coins)+'</span><span>🧊 '+s.freezes+'/'+MAX_FREEZES+'</span><span>🛡 '+s.shields+'</span><span>🔥 '+t('best')+': '+s.streak.best+'</span></div></div></div>';
 const syncCard='<div class="card" style="display:flex;align-items:center;gap:12px;cursor:pointer;border-color:rgba(57,198,255,.4)" data-action="nav-sync" role="button"><span style="font-size:26px">☁️</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13.5px">'+t('syncCard')+'</div><div class="hint">'+t('syncCardSub')+' · '+Object.keys(s.meta.devices).length+' '+t('devices').toLowerCase()+'</div></div><span class="badge-ok">'+(getLock()?'🔐 PIN':'✓')+'</span><span style="color:var(--dim)">→</span></div>';
 const curve='<div class="mirror-line">'+t('curveNote')+'</div>';
@@ -1594,10 +1653,14 @@ const inc=s.security.incidents.slice(0,3).map(i=>'<div class="feed-row down"><sp
 const sec='<div class="card set-group"><div class="set-label">🛡 '+t('security')+'</div>'+
 '<div class="sec-row"><span class="sl">'+t('sigOk')+'</span><span class="'+(s.security.tampered?'badge-warn':'badge-ok')+'">'+(s.security.tampered?'⚠':'✓ '+(ui.lastAlg==='hmac'?'HMAC-SHA256':'sealed'))+'</span></div>'+
 '<div class="sec-row"><span class="sl">'+t('codeOk')+'</span><span class="'+(s.security.codeTampered?'badge-warn':'badge-ok')+'">'+(s.security.codeTampered?'⚠':'✓')+'</span></div>'+
-'<div class="sec-row"><span class="sl">'+t('pinLock')+'</span><span class="'+(lock?'badge-ok':'badge-warn')+'">'+(lock?'🔐 '+t('pinOn'):'—')+'</span></div>'+
+'<div class="sec-row"><span class="sl">'+t('pinLock')+'</span><span class="'+(lock?'badge-ok':'badge-warn')+'">'+(lock?'🔐 '+t('pinOn')+(lock.alg==='pbkdf2'?' · PBKDF2-150k':' · legacy'):'—')+'</span></div>'+
 '<div class="set-row">'+(lock?'<button class="btn ghost" style="flex:1" data-action="pin-off-open">'+t('pinOff')+'</button><button class="btn primary" style="flex:1" data-action="lock-now">'+t('lockNow')+'</button>':'<button class="btn primary full" data-action="pin-open">'+t('pinSet')+'</button>')+'</div>'+
 '<div class="set-label" style="margin-top:4px">'+t('incidents')+'</div>'+(inc||'<div class="hint">✓ '+t('allClear')+'</div>')+
 '<div class="hint">'+t('watermarkHint')+' '+t('license')+'</div></div>';
+const installBanner='<div id="pwa-install-wrap" style="display:none"><button id="pwa-install-btn" class="btn primary full" onclick="installPWA()" style="display:none;background:linear-gradient(135deg,#2dd4a0,#39c6ff);border-color:transparent">📲 '+(state.lang==='en'?'Install on device':'Установить на устройство')+'</button></div>';
+setTimeout(()=>{const wrap=document.getElementById('pwa-install-wrap');const btn=document.getElementById('pwa-install-btn');
+if(wrap&&'serviceWorker' in navigator&&!matchMedia('(display-mode: standalone)').matches)wrap.style.display='block';
+if(btn&&typeof deferredPrompt!=='undefined'&&deferredPrompt)btn.style.display='inline-flex';},100);
 return '<div class="screen">'+head+'<div class="muted" style="font-size:12px;margin:-6px 2px 0">'+t('syncSub')+'</div>'+acc+auto+syncCard+upd+sec+installBanner+'</div>';}
 /* ================= RENDER: DRAWER / MODAL ================= */
 function renderDayDrawer(d){const today=dayNow();const rec=state.days[d];
@@ -1617,7 +1680,8 @@ const noteBlock='<div><div class="set-label" style="margin-bottom:7px">'+t('note
 const log=(rec&&rec.log||[]).map(l=>'<div class="log-row"><span>'+META[l.c].icon+'</span><span style="flex:1;min-width:0">'+esc(l.n)+'</span><span class="x">+'+l.x+' XP</span></div>').join('');
 const logBlock=log?'<div><div class="set-label" style="margin-bottom:7px">'+t('tasksLog')+'</div><div style="display:flex;flex-direction:column;gap:6px">'+log+'</div></div>':'';
 const hint=d>today?'<div class="mirror"><span class="m-ico">🗓</span><span class="m-txt">'+t('futureDay')+'</span></div>':(!dn&&!log?'<div class="mirror"><span class="m-ico">'+(rec&&rec.crash?'📉':'🌫')+'</span><span class="m-txt">'+(rec&&rec.crash?t('crashDay')+' · −'+MISS_PCT+'%':t('emptyDay'))+'</span></div>':'');
-return '<div class="drawer-head"><div class="drawer-title">'+title+'</div><button class="btn icon ghost" data-action="close-drawer" aria-label="'+t('close')+'">✕</button></div><div class="drawer-body">'+hint+stats+mood+noteBlock+logBlock+'</div>';}
+const photos='<div><div class="set-label" style="margin-bottom:7px">📷 '+t('photos')+'</div><div id="photo-box" style="display:flex;flex-direction:column;gap:8px"><div class="muted" style="font-size:12px">…</div></div><div class="note-form" style="margin-top:8px"><input class="g-search" id="photo-cap" maxlength="60" placeholder="'+t('photoCapPh')+'"><button class="btn ghost full" style="margin-top:8px" data-action="photo-trigger">📷 '+t('photoAdd')+'</button><input type="file" id="photo-file" accept="image/*" multiple style="display:none"><div class="hint" style="margin-top:6px">'+t('photoHint')+'</div></div></div>';
+return '<div class="drawer-head"><div class="drawer-title">'+title+'</div><button class="btn icon ghost" data-action="close-drawer" aria-label="'+t('close')+'">✕</button></div><div class="drawer-body">'+hint+stats+mood+photos+noteBlock+logBlock+'</div>';}
 function renderGoalDrawer(id){const g=state.goals.find(x=>x.id===id);if(!g)return '';
 const today=dayNow();const pct=Math.min(100,g.progress/g.target);
 const late=g.status==='active'&&g.deadline<today;
@@ -1655,7 +1719,7 @@ else if(m.type==='changelog'){inner='<div class="modal-title">✨ '+t('changelog
 [['💾','cl1'],['🛰','cl2'],['🚀','cl3'],['🛡','cl4'],['📅','cl5']].map(([i,k])=>'<div><span class="ci">'+i+'</span><span>'+t(k)+'</span></div>').join('')+'</div>'+
 '<div class="modal-actions"><button class="btn primary" data-action="close-modal">'+t('gotIt')+'</button></div>';}
 else if(m.type==='confirm'){inner='<div class="modal-title">'+m.title+'</div><div class="muted" style="font-size:13px;line-height:1.6">'+m.text+'</div><div class="modal-actions"><button class="btn danger" data-action="confirm-ok">'+(m.op==='restore'?t('restore'):t('resetBtn'))+'</button><button class="btn ghost" data-action="close-modal">'+t('cancel')+'</button></div>';}
-return '<div class="modal-overlay" data-action="close-modal"><div class="modal" onclick="event.stopPropagation()">'+inner+'</div></div>';}
+return '<div class="modal-overlay" data-action="close-modal"><div class="modal">'+inner+'</div></div>';}
 function renderLock(){return '<div class="lock-overlay"><div class="lock-card'+(ui.lockErr?' err':'')+'">'+logo(44)+
 '<div style="font-family:var(--disp);font-weight:900;font-size:17px">🔐 '+t('lockTitle')+'</div>'+
 '<div class="hint">'+t('lockSub')+'</div>'+
@@ -1663,9 +1727,12 @@ function renderLock(){return '<div class="lock-overlay"><div class="lock-card'+(
 (ui.lockErr?'<div class="form-err">'+t('wrongPin')+'</div>':'')+
 '<button class="btn primary full" data-action="unlock">'+t('unlock')+'</button>'+
 '<button class="ob-back" data-action="unlock-reset">'+t('forgot')+'</button></div></div>';}
+function renderLightbox(){const lb=ui.lightbox;if(!lb||!lb.row)return '';const r=lb.row;const dd=parseDate(r.day);
+return '<div class="lightbox" data-action="lb-close"><img src="'+photoUrl(r)+'" alt=""><div class="lb-bar"><span class="muted" style="font-size:12px">'+(dd!==null?fmtDate(dd,true):'')+(r.cap?' · '+esc(r.cap):'')+'</span><button class="btn ghost small" data-action="photo-del" data-id="'+r.id+'">🗑 '+t('del')+'</button><button class="btn primary small" data-action="lb-close">✕ '+t('close')+'</button></div></div>';}
 function renderOverlay(){const root=document.getElementById('overlay-root');let html='';
-if(ui.drawer&&!ui.locked){html+='<div class="overlay" data-action="close-drawer"><div class="drawer" onclick="event.stopPropagation()">'+(ui.drawer.type==='day'?renderDayDrawer(ui.drawer.d):renderGoalDrawer(ui.drawer.id))+'</div></div>';}
+if(ui.drawer&&!ui.locked){html+='<div class="overlay" data-action="close-drawer"><div class="drawer">'+(ui.drawer.type==='day'?renderDayDrawer(ui.drawer.d):renderGoalDrawer(ui.drawer.id))+'</div></div>';}
 if(ui.modal)html+=renderModal();
+if(ui.lightbox)html+=renderLightbox();
 if(ui.locked)html+=renderLock();
 root.innerHTML=html;}
 /* ================= RENDER: ONBOARDING ================= */
@@ -1692,6 +1759,24 @@ if(demo)setTimeout(()=>toast(t('demoToast'),'ice'),1400);
 checkAch();render();}
 /* ================= CHARTS ================= */
 function destroyCharts(){Object.values(ui.charts).forEach(c=>{try{c.destroy();}catch(e){}});ui.charts={};}
+/* ===== P1: ленивая загрузка Chart.js (только на экране «Активы») ===== */
+let chartLibPromise=null;
+function ensureChartLib(){
+if(window.Chart)return Promise.resolve(true);
+if(chartLibPromise)return chartLibPromise;
+chartLibPromise=new Promise(res=>{
+const s=document.createElement('script');
+s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+s.async=true;
+s.onload=()=>res(true);
+s.onerror=()=>{chartLibPromise=null;res(false);};
+document.head.appendChild(s);});
+return chartLibPromise;}
+function chartBoxesLoading(){document.querySelectorAll('.chart-box').forEach(b=>{b.innerHTML='<div class="muted" style="display:flex;align-items:center;justify-content:center;height:100%;font-size:12px">⏳ …</div>';});}
+function loadChartsIntoScreen(){
+if(window.Chart){initCharts();return;}
+chartBoxesLoading();
+ensureChartLib().then(()=>{if(ui.screen==='assets'){destroyCharts();initCharts();}});}
 function initCharts(){if(typeof Chart==='undefined'){document.querySelectorAll('.chart-box').forEach(b=>{b.innerHTML='<div class="muted" style="display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;text-align:center;padding:12px">'+t('chartOffline')+'</div>';});return;}
 Chart.defaults.font.family='Manrope, system-ui, sans-serif';Chart.defaults.color='#8a93b8';
 const idx=document.getElementById('chart-index');
@@ -1766,11 +1851,13 @@ else if(ui.screen==='sync')main=renderSync();
 app.innerHTML=layout('<div id="screen-root">'+main+'</div>');
 renderOverlay();
 requestAnimationFrame(()=>{
-if(ui.screen==='assets')initCharts();
+if(ui.screen==='assets')loadChartsIntoScreen();
 if(ui.screen==='today')drawSpark();
 if(ui.screen==='sync')fillBackups();
+if(ui.drawer&&ui.drawer.type==='day')fillPhotos(ui.drawer.d);
 setSaveIndicator(ui.saveMode);
 updateTimerDom();
+refreshPwaInstall();
 const coin=document.getElementById('pill-coin');
 if(coin&&state.coins!==ui.prevCoins){coin.classList.add('pop');}
 ui.prevCoins=state.coins;
@@ -1784,8 +1871,12 @@ document.querySelectorAll('[data-bar]').forEach(el=>{const id=el.dataset.bar;con
 const rem=c.deadline-now,tot=c.deadline-c.start;
 el.style.width=Math.max(0,Math.min(100,rem/tot*100))+'%';el.classList.toggle('urgent',rem<60000);});}
 /* ================= EVENTS ================= */
+/* ===== P2: debounce — отложенный рендер для поисковых полей ===== */
+function debounce(fn,ms){let t=null;const w=function(){const a=arguments;clearTimeout(t);t=setTimeout(()=>{t=null;fn.apply(null,a);},ms);};w.cancel=function(){clearTimeout(t);t=null;};return w;}
+const renderSearch=debounce(()=>{render();},180);
 document.addEventListener('click',e=>{
 const el=e.target.closest('[data-action]');if(!el)return;
+renderSearch.cancel();
 const a=el.dataset.action,cat=el.dataset.cat,id=el.dataset.id;
 switch(a){
 case 'nav-today':ui.screen='today';ui.drawer=null;snd('tap');render();break;
@@ -1810,7 +1901,7 @@ case 'how-toggle':ui.assetsHow=!ui.assetsHow;snd('tap');render();break;
 case 'cal-prev':ui.monthOffset--;snd('tap');render();break;
 case 'cal-next':ui.monthOffset++;snd('tap');render();break;
 case 'cal-today':ui.monthOffset=0;snd('tap');render();break;
-case 'open-day':ui.drawer={type:'day',d:+el.dataset.d};ui.editNote=null;ui.noteDraft='';snd('tap');render();break;
+case 'open-day':clearPhotoUrls();ui.drawer={type:'day',d:+el.dataset.d};ui.editNote=null;ui.noteDraft='';snd('tap');render();break;
 case 'mood':{const d=+el.dataset.d,v=+el.dataset.v;const rec=ensureDay(d);rec.mood=rec.mood===v?null:v;save();snd('tap');render();break;}
 case 'note-add':addNote(+el.dataset.d);break;
 case 'note-edit':ui.editNote=id;render();break;
@@ -1880,7 +1971,7 @@ case 'pin-open':ui.modal={type:'pinSet'};snd('tap');render();break;
 case 'pin-save':{const p1=((document.getElementById('pin1')||{}).value||'').trim();
 const p2=((document.getElementById('pin2')||{}).value||'').trim();
 if(!/^\d{4,8}$/.test(p1)||p1!==p2){ui.modal.err=t('pinErr');render();break;}
-const salt=uid()+uid();const alg=subtle?'sha':'fnv';
+const salt=uid()+uid();const alg=subtle?'pbkdf2':'fnv';
 hashPin(p1,salt,alg).then(hash=>{try{localStorage.setItem(LOCK_KEY,JSON.stringify({salt,hash,alg,ts:Date.now()}));}catch(e){}
 state.security.pinEver=true;save();ui.modal=null;checkAch();snd('ice');toast(t('pinSaved'),'success');render();});break;}
 case 'pin-off-open':ui.modal={type:'pinOff'};render();break;
@@ -1894,18 +1985,28 @@ ui.locked=true;ui.lockErr=false;ui.drawer=null;ui.modal=null;snd('ice');render()
 case 'unlock':{const lock=getLock();if(!lock){ui.locked=false;render();break;}
 const v=((document.getElementById('unlock-input')||{}).value||'').trim();
 hashPin(v,lock.salt,lock.alg).then(h=>{if(h===lock.hash){ui.locked=false;ui.lockErr=false;
+if(lock.alg!=='pbkdf2')upgradeLockHash(v);
 try{sessionStorage.setItem(SESS_KEY,'1');}catch(e){}
 snd('task');render();flushToasts();}
 else{ui.lockErr=true;snd('error');render();}});break;}
 case 'unlock-reset':ui.modal={type:'confirm',title:t('wipeTitle'),text:t('wipeText'),op:'wipe'};render();break;
 case 'confirm-ok':{const op=ui.modal&&ui.modal.op;
-if(op==='reset'){localStorage.removeItem(SAVE_KEY);state=freshState();MY_DEVICE_ID=state.meta.deviceId;ui.drawer=null;ui.modal=null;ui.screen='today';ui.monthOffset=0;ui.gQuery='';ui.noteQuery='';ui.syncCode='';save();toast(t('resetDone'),'ice');render();}
+if(op==='reset'){try{indexedDB.deleteDatabase('veroquest-media');}catch(e){}localStorage.removeItem(SAVE_KEY);state=freshState();MY_DEVICE_ID=state.meta.deviceId;ui.drawer=null;ui.modal=null;ui.screen='today';ui.monthOffset=0;ui.gQuery='';ui.noteQuery='';ui.syncCode='';save();toast(t('resetDone'),'ice');render();}
 else if(op==='import'){state=hydrate(ui.modal.data);state.meta.deviceId=MY_DEVICE_ID;registerDevice();ui.modal=null;ui.drawer=null;save();postLoad();toast(t('imported'),'success');render();}
 else if(op==='wipe'){wipeAll();}
 else if(op==='restore'){restoreBackup(ui.modal.ts);}
 break;}
-case 'close-modal':ui.modal=null;render();break;
-case 'close-drawer':ui.drawer=null;ui.editNote=null;render();break;
+case 'close-modal':if(el.classList.contains('modal-overlay')&&e.target!==el)break;ui.modal=null;render();break;
+case 'close-drawer':ui.drawer=null;ui.editNote=null;clearPhotoUrls();render();break;
+case 'photo-trigger':{const f=document.getElementById('photo-file');if(f)f.click();break;}
+case 'photo-open':photoGet(id).then(row=>{if(row){ui.lightbox={row:row};render();}});break;
+case 'lb-close':ui.lightbox=null;render();break;
+case 'photo-del':{photoGet(id).then(row=>{if(!row)return;photoDel(id).then(()=>{
+delete photoUrlCache[id];
+const dd=parseDate(row.day);const day=ensureDay(dd===null?dayNow():dd);
+day.photos=Math.max(0,(day.photos||0)-1);
+if(ui.lightbox)ui.lightbox=null;
+save();snd('tap');toast(t('photoDeleted'),'ice');render();});});break;}
 case 'toast-act':{const fn=toastActions[el.dataset.tid];delete toastActions[el.dataset.tid];
 const tt=e.target.closest('.toast');if(tt)tt.remove();if(fn)fn();break;}
 case 'ob-next':{const o=ui.ob;
@@ -1922,8 +2023,8 @@ case 'ob-fresh':if(ui.ob.pledge)obFinish(false);break;
 }});
 document.addEventListener('input',e=>{
 const id=e.target.id;
-if(id==='g-q'){ui.gQuery=e.target.value;render();}
-else if(id==='note-q'){ui.noteQuery=e.target.value;render();}
+if(id==='g-q'){ui.gQuery=e.target.value;renderSearch();}
+else if(id==='note-q'){ui.noteQuery=e.target.value;renderSearch();}
 else if(id==='ob-name'){ui.ob.name=e.target.value;}
 else if(id==='note-text'){ui.noteDraft=e.target.value;}});
 document.addEventListener('change',e=>{
@@ -1933,6 +2034,7 @@ else if(id==='rem-time'){state.reminder.time=e.target.value||'19:00';save();}
 else if(id==='g-sort'){state.prefs.gSort=e.target.value;save();render();}
 else if(id==='dev-name'){const v=e.target.value.trim();if(v){state.meta.deviceName=v;registerDevice();save();toast(t('savedAt'),'success');}}
 else if(id==='ob-pledge'){ui.ob.pledge=e.target.checked;render();}
+else if(id==='photo-file'){handlePhotoFiles(e.target);}
 else if(id==='import-file'){const f=e.target.files&&e.target.files[0];if(!f)return;
 const rd=new FileReader();
 rd.onload=async()=>{try{const txt=String(rd.result).trim();
@@ -1943,7 +2045,7 @@ else if(p&&(p.v===2||p.v===3)&&p.cats&&p.asset&&p.days){ui.modal={type:'confirm'
 else toast(t('importErr'),'error');}catch(err){toast(t('importErr'),'error');}};
 rd.readAsText(f);e.target.value='';}});
 document.addEventListener('keydown',e=>{
-if(e.key==='Escape'&&!ui.locked){if(ui.modal){ui.modal=null;render();}else if(ui.drawer){ui.drawer=null;ui.editNote=null;render();}}
+if(e.key==='Escape'&&!ui.locked){if(ui.lightbox){ui.lightbox=null;render();}else if(ui.modal){ui.modal=null;render();}else if(ui.drawer){ui.drawer=null;ui.editNote=null;clearPhotoUrls();render();}}
 if(e.key==='Enter'){const id=e.target.id;
 if(id==='unlock-input'){e.preventDefault();const b=document.querySelector('[data-action="unlock"]');if(b)b.click();}
 if(id==='ob-name'){e.preventDefault();const b=document.querySelector('[data-action="ob-next"]');if(b)b.click();}
@@ -2049,6 +2151,15 @@ fxSize();render();
 if(!ui.locked)flushToasts();
 setInterval(heartbeat,1000);}
 boot();
+/* ===== PWA: показать/скрыть кнопку установки ===== */
+function refreshPwaInstall(){
+const wrap=document.getElementById('pwa-install-wrap');
+const btn=document.getElementById('pwa-install-btn');
+const canInstall=('serviceWorker' in navigator)&&!matchMedia('(display-mode: standalone)').matches;
+if(wrap)wrap.style.display=canInstall?'block':'none';
+let has=false;try{has=!!deferredPrompt;}catch(e){has=false;}
+if(btn)btn.style.display=has?'inline-flex':'none';
+}
 /* ===== PWA: регистрация Service Worker ===== */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06070d">
+<!-- ===== PWA ===== -->
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Veroquest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <meta name="description" content="Veroquest — честная RPG твоей жизни. Автосохранение, синхронизация устройств, защита данных.">
 <title>Veroquest 3.0 — честная RPG жизни</title>
 <!--
@@ -1525,6 +1533,14 @@ return listHtml+form;}
 function renderProfile(){const s=state;
 const unlocked=ACH.filter(a=>s.ach[a.id]).length;
 const head='<div class="back-row"><div class="title">👤 '+t('profTitle')+'</div><button class="btn ghost small" data-action="share">'+t('shareBtn')+'</button></div>';
+const installBanner = '<div id="pwa-install-wrap" style="display:none"><button id="pwa-install-btn" class="btn primary full" onclick="installPWA()" style="display:none;margin-bottom:12px;background:linear-gradient(135deg,#2dd4a0,#39c6ff);border-color:transparent">📲 Установить на устройство</button></div>';
+// Показываем wrap, если браузер поддерживает PWA
+setTimeout(() => {
+  const wrap = document.getElementById('pwa-install-wrap');
+  if (wrap && 'serviceWorker' in navigator && !window.matchMedia('(display-mode: standalone)').matches) {
+    wrap.style.display = 'block';
+  }
+}, 100);
 const hero='<div class="card hero"><div class="ring-wrap">'+ringSvg(92,40,xpPct()/100,'#5b6cff','pr')+'<div class="ring-num">'+s.level+'<small>'+t('level').toUpperCase()+'</small></div></div><div class="hero-info"><div class="hero-name">'+esc(s.name)+'<button class="btn ghost small" data-action="name-open">✎</button>'+(s.demo?'<span class="demo-chip">'+t('demoProfile')+'</span>':'')+'</div><div class="xp-line"><span class="rank">'+rankName(s.level)+'</span><span class="mono">'+fmt(s.xp)+' / '+fmt(xpReq(s.level+1))+' XP</span></div><div class="bar"><div class="bar-fill xp" style="width:'+xpPct()+'%"></div></div><div class="cat-meta" style="margin-top:8px"><span>🪙 '+fmt(s.coins)+'</span><span>🧊 '+s.freezes+'/'+MAX_FREEZES+'</span><span>🛡 '+s.shields+'</span><span>🔥 '+t('best')+': '+s.streak.best+'</span></div></div></div>';
 const syncCard='<div class="card" style="display:flex;align-items:center;gap:12px;cursor:pointer;border-color:rgba(57,198,255,.4)" data-action="nav-sync" role="button"><span style="font-size:26px">☁️</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13.5px">'+t('syncCard')+'</div><div class="hint">'+t('syncCardSub')+' · '+Object.keys(s.meta.devices).length+' '+t('devices').toLowerCase()+'</div></div><span class="badge-ok">'+(getLock()?'🔐 PIN':'✓')+'</span><span style="color:var(--dim)">→</span></div>';
 const curve='<div class="mirror-line">'+t('curveNote')+'</div>';
@@ -1582,7 +1598,7 @@ const sec='<div class="card set-group"><div class="set-label">🛡 '+t('security
 '<div class="set-row">'+(lock?'<button class="btn ghost" style="flex:1" data-action="pin-off-open">'+t('pinOff')+'</button><button class="btn primary" style="flex:1" data-action="lock-now">'+t('lockNow')+'</button>':'<button class="btn primary full" data-action="pin-open">'+t('pinSet')+'</button>')+'</div>'+
 '<div class="set-label" style="margin-top:4px">'+t('incidents')+'</div>'+(inc||'<div class="hint">✓ '+t('allClear')+'</div>')+
 '<div class="hint">'+t('watermarkHint')+' '+t('license')+'</div></div>';
-return '<div class="screen">'+head+'<div class="muted" style="font-size:12px;margin:-6px 2px 0">'+t('syncSub')+'</div>'+acc+auto+syncCard+upd+sec+'</div>';}
+return '<div class="screen">'+head+'<div class="muted" style="font-size:12px;margin:-6px 2px 0">'+t('syncSub')+'</div>'+acc+auto+syncCard+upd+sec+installBanner+'</div>';}
 /* ================= RENDER: DRAWER / MODAL ================= */
 function renderDayDrawer(d){const today=dayNow();const rec=state.days[d];
 const dn=rec?rec.done:0,dxp=rec?rec.xp:0;
@@ -2033,6 +2049,57 @@ fxSize();render();
 if(!ui.locked)flushToasts();
 setInterval(heartbeat,1000);}
 boot();
+/* ===== PWA: регистрация Service Worker ===== */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' })
+      .then(reg => {
+        console.log('[PWA] SW registered, scope:', reg.scope);
+        // Проверяем обновления
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              toast('🚀 Доступна новая версия! Перезагрузи страницу для обновления.', 'gold');
+            }
+          });
+        });
+      })
+      .catch(err => console.warn('[PWA] SW registration failed:', err));
+  });
+}
+
+/* ===== PWA: кнопка "Установить приложение" ===== */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Показываем кнопку установки в интерфейсе
+  const installBtn = document.getElementById('pwa-install-btn');
+  if (installBtn) installBtn.style.display = 'inline-flex';
+});
+
+window.installPWA = async function() {
+  if (!deferredPrompt) {
+    toast('Приложение уже установлено или установка недоступна', 'ice');
+    return;
+  }
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') {
+    toast('⚔️ Veroquest установлен! Ищи иконку на рабочем столе.', 'success');
+  }
+  deferredPrompt = null;
+  const installBtn = document.getElementById('pwa-install-btn');
+  if (installBtn) installBtn.style.display = 'none';
+};
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  const installBtn = document.getElementById('pwa-install-btn');
+  if (installBtn) installBtn.style.display = 'none';
+  toast('🎉 Приложение установлено!', 'success');
+});
 </script>
 </body>
 </html>

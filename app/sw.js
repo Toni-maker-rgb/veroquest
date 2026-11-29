@@ -1,5 +1,5 @@
 /* VEROQUEST PWA · Service Worker */
-const CACHE_NAME = 'veroquest-v3-r1';
+const CACHE_NAME = 'veroquest-v3-r3';
 const OFFLINE_URL = './';
 
 const PRECACHE = [
@@ -8,7 +8,8 @@ const PRECACHE = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js'
+  'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/morphdom@2.7.4/dist/morphdom-umd.min.js',
 ];
 
 self.addEventListener('install', (event) => {

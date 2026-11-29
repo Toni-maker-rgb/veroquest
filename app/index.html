@@ -947,7 +947,7 @@ let state=freshState();
 let MY_DEVICE_ID=state.meta.deviceId;
 let ui={screen:'today',cat:'training',day:dayNow(),monthOffset:0,drawer:null,modal:null,editNote:null,noteDraft:'',
 goalsTab:'goals',gQuery:'',noteQuery:'',charts:{},dragGoal:null,assetsHow:false,prevCoins:0,ob:{step:1,name:'',cats:[],pledge:false},
-syncCode:'',syncBusy:false,locked:false,lockErr:false,saveMode:'saved',lastSavedAt:0,lastAlg:'—',pendingToasts:[],lastTabToast:0,lightbox:null};
+syncCode:'',syncBusy:false,locked:false,lockErr:false,saveMode:'saved',lastSavedAt:0,lastAlg:'—',pendingToasts:[],lastTabToast:0,lightbox:null,photoCap:''};
 function hydrate(saved){const f=freshState();Object.keys(f).forEach(k=>{if(saved[k]!==undefined)f[k]=saved[k];});
 CATS.forEach(c=>{if(saved.cats&&saved.cats[c])Object.assign(f.cats[c],saved.cats[c]);});
 if(saved.tasks)Object.keys(f.tasks).forEach(id=>{if(saved.tasks[id])Object.assign(f.tasks[id],saved.tasks[id]);});
@@ -1394,9 +1394,9 @@ fr.readAsDataURL(file);});}
 function handlePhotoFiles(input){const d=(ui.drawer&&ui.drawer.type==='day')?ui.drawer.d:dayNow();
 const files=Array.prototype.slice.call(input.files||[]);input.value='';
 if(!files.length)return;
-const cap=((document.getElementById('photo-cap')||{}).value||'').trim();
+const cap=(ui.photoCap||'').trim();
 let i=0;
-const next=()=>{if(i>=files.length){save();checkAch();render();toast(t('photoSaved'),'success');snd('coin');return;}
+const next=()=>{if(i>=files.length){ui.photoCap='';save();checkAch();render();toast(t('photoSaved'),'success');snd('coin');return;}
 const f=files[i++];
 processImageFile(f).then(r=>photoPut({id:uid(),day:dateStr(d),ts:Date.now(),w:r.w,h:r.h,size:r.blob.size,cap:cap,blob:r.blob}).then(()=>{
 const day=ensureDay(d);day.photos=(day.photos||0)+1;
@@ -1770,7 +1770,7 @@ const noteBlock='<div><div class="set-label" style="margin-bottom:7px">'+t('note
 const log=(rec&&rec.log||[]).map(l=>'<div class="log-row"><span>'+META[l.c].icon+'</span><span style="flex:1;min-width:0">'+esc(l.n)+'</span><span class="x">+'+l.x+' XP</span></div>').join('');
 const logBlock=log?'<div><div class="set-label" style="margin-bottom:7px">'+t('tasksLog')+'</div><div style="display:flex;flex-direction:column;gap:6px">'+log+'</div></div>':'';
 const hint=d>today?'<div class="mirror"><span class="m-ico">🗓</span><span class="m-txt">'+t('futureDay')+'</span></div>':(!dn&&!log?'<div class="mirror"><span class="m-ico">'+(rec&&rec.crash?'📉':'🌫')+'</span><span class="m-txt">'+(rec&&rec.crash?t('crashDay')+' · −'+MISS_PCT+'%':t('emptyDay'))+'</span></div>':'');
-const photos='<div><div class="set-label" style="margin-bottom:7px">📷 '+t('photos')+'</div><div id="photo-box" style="display:flex;flex-direction:column;gap:8px"><div class="muted" style="font-size:12px">…</div></div><div class="note-form" style="margin-top:8px"><input class="g-search" id="photo-cap" maxlength="60" placeholder="'+t('photoCapPh')+'"><button class="btn ghost full" style="margin-top:8px" data-action="photo-trigger">📷 '+t('photoAdd')+'</button><input type="file" id="photo-file" accept="image/*" multiple style="display:none"><div class="hint" style="margin-top:6px">'+t('photoHint')+'</div></div></div>';
+const photos='<div><div class="set-label" style="margin-bottom:7px">📷 '+t('photos')+'</div><div id="photo-box" style="display:flex;flex-direction:column;gap:8px"><div class="muted" style="font-size:12px">…</div></div><div class="note-form" style="margin-top:8px"><input class="g-search" id="photo-cap" maxlength="60" value="'+esc(ui.photoCap||'')+'" placeholder="'+t('photoCapPh')+'"><button class="btn ghost full" style="margin-top:8px" data-action="photo-trigger">📷 '+t('photoAdd')+'</button><input type="file" id="photo-file" accept="image/*" multiple style="display:none"><div class="hint" style="margin-top:6px">'+t('photoHint')+'</div></div></div>';
 return '<div class="drawer-head"><div class="drawer-title">'+title+'</div><button class="btn icon ghost" data-action="close-drawer" aria-label="'+t('close')+'">✕</button></div><div class="drawer-body">'+hint+stats+mood+photos+noteBlock+logBlock+'</div>';}
 function renderGoalDrawer(id){const g=state.goals.find(x=>x.id===id);if(!g)return '';
 const today=dayNow();const pct=Math.min(100,g.progress/g.target);
@@ -1820,7 +1820,7 @@ function renderLock(){return '<div class="lock-overlay"><div class="lock-card'+(
 function renderLightbox(){const lb=ui.lightbox;if(!lb||!lb.row)return '';const r=lb.row;const dd=parseDate(r.day);
 return '<div class="lightbox" data-action="lb-close"><img src="'+photoUrl(r)+'" alt=""><div class="lb-bar"><span class="muted" style="font-size:12px">'+(dd!==null?fmtDate(dd,true):'')+(r.cap?' · '+esc(r.cap):'')+'</span><button class="btn ghost small" data-action="photo-del" data-id="'+r.id+'">🗑 '+t('del')+'</button><button class="btn primary small" data-action="lb-close">✕ '+t('close')+'</button></div></div>';}
 function renderOverlay(){const root=document.getElementById('overlay-root');let html='';
-if(ui.drawer&&!ui.locked){html+='<div class="overlay" data-action="close-drawer"><div class="drawer" onclick="event.stopPropagation()">'+(ui.drawer.type==='day'?renderDayDrawer(ui.drawer.d):renderGoalDrawer(ui.drawer.id))+'</div></div>';}
+if(ui.drawer&&!ui.locked){html+='<div class="overlay" data-action="close-drawer"><div class="drawer">'+(ui.drawer.type==='day'?renderDayDrawer(ui.drawer.d):renderGoalDrawer(ui.drawer.id))+'</div></div>';}
 if(ui.locked)html+=renderLock();
 root.innerHTML=html;
 /* M5: dialog открывается после рендера через showModal() */
@@ -1831,7 +1831,8 @@ const dlg=tmp.firstElementChild;
 root.appendChild(dlg);
 try{dlg.showModal();}catch(e){/* уже открыт */}
 dlg.addEventListener('cancel',e=>{e.preventDefault();ui.modal=null;render();});
-dlg.addEventListener('click',e=>{if(e.target===dlg){ui.modal=null;render();}});
+dlg.addEventListener('click',e=>{if(e.target!==dlg)return;const r=dlg.getBoundingClientRect();
+if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){ui.modal=null;render();}});
 }}
 /* ================= RENDER: ONBOARDING ================= */
 function renderOnboarding(){const o=ui.ob;
@@ -2142,7 +2143,8 @@ const id=e.target.id;
 if(id==='g-q'){ui.gQuery=e.target.value;renderSearch();}
 else if(id==='note-q'){ui.noteQuery=e.target.value;renderSearch();}
 else if(id==='ob-name'){ui.ob.name=e.target.value;}
-else if(id==='note-text'){ui.noteDraft=e.target.value;}});
+else if(id==='note-text'){ui.noteDraft=e.target.value;}
+else if(id==='photo-cap'){ui.photoCap=e.target.value;}});
 document.addEventListener('change',e=>{
 const id=e.target.id;
 if(id==='set-lang'){state.lang=e.target.value;save();render();}

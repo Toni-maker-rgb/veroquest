@@ -1432,9 +1432,15 @@ x.fillStyle='#8a93b8';x.font='700 26px Manrope, sans-serif';x.fillText('HONEST L
 x.fillStyle='#eef1ff';x.font='800 42px Manrope, sans-serif';x.fillText(state.name+' · '+rankName(state.level),70,300);
 x.fillStyle='#5a6284';x.font='800 24px Manrope, sans-serif';x.fillText(t('indexTitle').toUpperCase(),70,372);
 const d=deltaToday();
-x.save();x.shadowColor='rgba(45,212,160,.45)';x.shadowBlur=42;x.fillStyle='#ffffff';x.font='700 148px "JetBrains Mono", monospace';x.fillText(fmt(state.asset.value),66,512);x.restore();
-const vw=x.measureText(fmt(state.asset.value)).width;
-x.fillStyle=d>=0?'#2dd4a0':'#ff4d6d';x.font='700 46px "JetBrains Mono", monospace';x.fillText((d>=0?'▲ +':'▼ ')+d.toFixed(1)+'%',86+vw,512);
+const valTxt=fmt(state.asset.value);
+let fs=148;x.font='700 '+fs+'px "JetBrains Mono", monospace';
+while(x.measureText(valTxt).width>S-420&&fs>84){fs-=8;x.font='700 '+fs+'px "JetBrains Mono", monospace';}
+x.save();x.shadowColor='rgba(45,212,160,.45)';x.shadowBlur=42;x.fillStyle='#ffffff';x.fillText(valTxt,66,512);x.restore();
+const vw=x.measureText(valTxt).width;
+const dTxt=(d>=0?'▲ +':'▼ ')+d.toFixed(1)+'%';
+x.fillStyle=d>=0?'#2dd4a0':'#ff4d6d';x.font='700 46px "JetBrains Mono", monospace';
+const dw=x.measureText(dTxt).width;let dx=66+vw+26;
+if(dx+dw>S-70){x.fillText(dTxt,66,566);}else{x.fillText(dTxt,dx,512);}
 x.font='700 34px Manrope, sans-serif';
 x.fillStyle='#ffb020';x.fillText('🔥 '+state.streak.n,70,600);
 x.fillStyle='#2dd4a0';x.fillText('✅ '+totalTasks(state),260,600);

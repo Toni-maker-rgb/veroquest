@@ -2284,21 +2284,32 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' })
       .then(reg => {
         console.log('[PWA] SW registered, scope:', reg.scope);
-        // Проверяем обновления
-        reg.addEventListener('updatefound', () => {
-          const newWorker = reg.installing;
-          newWorker.addEventListener('statechange', () => {
-            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              toast('🚀 Доступна новая версия! Перезагрузи страницу для обновления.', 'gold');
-            }
-          });
-        });
+        setInterval(()=>{try{reg.update();}catch(e){}},15*60*1000);
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{reg.update();}catch(e){}}});
       })
       .catch(err => console.warn('[PWA] SW registration failed:', err));
   });
 }
 
 /* ===== PWA: кнопка "Установить приложение" ===== */
+/* ===== PWA: автообновление до последней версии ===== */
+let updateReloadT=null;
+function safeToReload(){
+if(typeof ui==='undefined'||typeof state==='undefined')return false;
+if(ui.modal||ui.syncBusy||ui.lightbox)return false;
+if(state.focus&&state.focus.end)return false;
+return true;}
+function scheduleAutoReload(){
+if(updateReloadT)return;
+toast('🚀 Получена новая версия — обновляюсь автоматически','gold');
+const tryReload=()=>{
+if(document.hidden){window.location.reload();return;}
+if(safeToReload()){toast('🔄 Применяю обновление…','gold');setTimeout(()=>window.location.reload(),1200);return;}
+updateReloadT=setTimeout(()=>{updateReloadT=null;tryReload();},60000);};
+updateReloadT=setTimeout(()=>{updateReloadT=null;tryReload();},5000);}
+if('serviceWorker' in navigator){
+navigator.serviceWorker.addEventListener('message',e=>{
+if(e.data&&e.data.type==='SW_UPDATED')scheduleAutoReload();});}
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();

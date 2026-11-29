@@ -988,7 +988,7 @@ const r=indexedDB.open('veroquest-media',1);
 r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('photos')){const st=db.createObjectStore('photos',{keyPath:'id'});st.createIndex('day','day');}};
 r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function photoPut(rec){const db=await mediaOpen();await new Promise((res,rej)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(rec);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();}
-async function photoList(day){const db=await mediaOpen();const rows=await new Promise((res,rej)=>{const st=db.transaction('photos').objectStore('photos');const rq=day?st.index('day').getAll(day):st.getAll();rq.onsuccess=()=>res(rq.result||[]);rq.onerror=()=>rej(rq.error);});db.close();return rows.sort((a,b)=>b.ts-a.ts);}
+async function photoList(day){const db=await mediaOpen();const all=await new Promise((res,rej)=>{const rq=db.transaction('photos').objectStore('photos').getAll();rq.onsuccess=()=>res(rq.result||[]);rq.onerror=()=>rej(rq.error);});db.close();const rows=day?all.filter(x=>x.day===day):all;return rows.sort((a,b)=>b.ts-a.ts);}
 async function photoGet(id){const db=await mediaOpen();const row=await new Promise((res,rej)=>{const rq=db.transaction('photos').objectStore('photos').get(id);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);});db.close();return row;}
 async function photoDel(id){const db=await mediaOpen();await new Promise((res,rej)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();}
 const photoUrlCache={};
@@ -1997,7 +1997,7 @@ else if(op==='wipe'){wipeAll();}
 else if(op==='restore'){restoreBackup(ui.modal.ts);}
 break;}
 case 'close-modal':if(el.classList.contains('modal-overlay')&&e.target!==el)break;ui.modal=null;render();break;
-case 'close-drawer':ui.drawer=null;ui.editNote=null;clearPhotoUrls();render();break;
+case 'close-drawer':if(el.classList.contains('overlay')&&e.target!==el)break;ui.drawer=null;ui.editNote=null;clearPhotoUrls();render();break;
 case 'photo-trigger':{const f=document.getElementById('photo-file');if(f)f.click();break;}
 case 'photo-open':photoGet(id).then(row=>{if(row){ui.lightbox={row:row};render();}});break;
 case 'lb-close':ui.lightbox=null;render();break;

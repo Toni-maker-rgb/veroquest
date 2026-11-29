@@ -336,8 +336,27 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .set-label{font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
 .set-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .set-row select,.set-row input[type=time]{background:rgba(6,7,13,.6);border:1px solid var(--line2);border-radius:11px;padding:9px 12px;font-size:13px;flex:1;min-width:120px}
-.modal-overlay{position:fixed;inset:0;z-index:120;background:rgba(3,4,9,.75);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px;animation:fadein .2s}
-.modal{width:100%;max-width:430px;max-height:88vh;overflow-y:auto;background:linear-gradient(180deg,#171d3d,#0e1226);border:1px solid var(--line2);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:13px;animation:rise .25s cubic-bezier(.2,.7,.2,1);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+/* ===== M5: нативный <dialog> для модалок ===== */
+dialog.modal{
+position:fixed;
+inset:0;
+margin:auto;
+width:min(430px,calc(100% - 36px));
+max-height:88vh;
+overflow-y:auto;
+background:linear-gradient(180deg,#171d3d,#0e1226);
+border:1px solid var(--line2);
+border-radius:20px;
+padding:20px;
+display:flex;
+flex-direction:column;
+gap:13px;
+box-shadow:0 30px 80px rgba(0,0,0,.6);
+color:var(--ink);
+}
+dialog.modal[open]{animation:rise .25s cubic-bezier(.2,.7,.2,1);}
+dialog.modal::backdrop{background:rgba(3,4,9,.75);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:fadein .2s ease;}
+dialog.modal:not([open])::backdrop{display:none;}
 .modal-title{font-family:var(--disp);font-weight:700;font-size:15px}
 .field{display:flex;flex-direction:column;gap:5px}
 .field label{font-size:10.5px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
@@ -1720,7 +1739,7 @@ else if(m.type==='changelog'){inner='<div class="modal-title">✨ '+t('changelog
 [['💾','cl1'],['🛰','cl2'],['🚀','cl3'],['🛡','cl4'],['📅','cl5']].map(([i,k])=>'<div><span class="ci">'+i+'</span><span>'+t(k)+'</span></div>').join('')+'</div>'+
 '<div class="modal-actions"><button class="btn primary" data-action="close-modal">'+t('gotIt')+'</button></div>';}
 else if(m.type==='confirm'){inner='<div class="modal-title">'+m.title+'</div><div class="muted" style="font-size:13px;line-height:1.6">'+m.text+'</div><div class="modal-actions"><button class="btn danger" data-action="confirm-ok">'+(m.op==='restore'?t('restore'):t('resetBtn'))+'</button><button class="btn ghost" data-action="close-modal">'+t('cancel')+'</button></div>';}
-return '<div class="modal-overlay" data-action="close-modal"><div class="modal">'+inner+'</div></div>';}
+return '<dialog class="modal" data-role="modal-dialog">'+inner+'</dialog>';}
 function renderLock(){return '<div class="lock-overlay"><div class="lock-card'+(ui.lockErr?' err':'')+'">'+logo(44)+
 '<div style="font-family:var(--disp);font-weight:900;font-size:17px">🔐 '+t('lockTitle')+'</div>'+
 '<div class="hint">'+t('lockSub')+'</div>'+
@@ -1731,11 +1750,19 @@ function renderLock(){return '<div class="lock-overlay"><div class="lock-card'+(
 function renderLightbox(){const lb=ui.lightbox;if(!lb||!lb.row)return '';const r=lb.row;const dd=parseDate(r.day);
 return '<div class="lightbox" data-action="lb-close"><img src="'+photoUrl(r)+'" alt=""><div class="lb-bar"><span class="muted" style="font-size:12px">'+(dd!==null?fmtDate(dd,true):'')+(r.cap?' · '+esc(r.cap):'')+'</span><button class="btn ghost small" data-action="photo-del" data-id="'+r.id+'">🗑 '+t('del')+'</button><button class="btn primary small" data-action="lb-close">✕ '+t('close')+'</button></div></div>';}
 function renderOverlay(){const root=document.getElementById('overlay-root');let html='';
-if(ui.drawer&&!ui.locked){html+='<div class="overlay" data-action="close-drawer"><div class="drawer">'+(ui.drawer.type==='day'?renderDayDrawer(ui.drawer.d):renderGoalDrawer(ui.drawer.id))+'</div></div>';}
-if(ui.modal)html+=renderModal();
-if(ui.lightbox)html+=renderLightbox();
+if(ui.drawer&&!ui.locked){html+='<div class="overlay" data-action="close-drawer"><div class="drawer" onclick="event.stopPropagation()">'+(ui.drawer.type==='day'?renderDayDrawer(ui.drawer.d):renderGoalDrawer(ui.drawer.id))+'</div></div>';}
 if(ui.locked)html+=renderLock();
-setHTML(root,html);}
+root.innerHTML=html;
+/* M5: dialog открывается после рендера через showModal() */
+if(ui.modal){
+const tmp=document.createElement('div');
+tmp.innerHTML=renderModal();
+const dlg=tmp.firstElementChild;
+root.appendChild(dlg);
+try{dlg.showModal();}catch(e){/* уже открыт */}
+dlg.addEventListener('cancel',e=>{e.preventDefault();ui.modal=null;render();});
+dlg.addEventListener('click',e=>{if(e.target===dlg){ui.modal=null;render();}});
+}}
 /* ================= RENDER: ONBOARDING ================= */
 function renderOnboarding(){const o=ui.ob;
 const dots=[1,2,3].map(i=>'<div class="dot'+(i===o.step?' active':i<o.step?' done':'')+'"></div>').join('');
@@ -1841,6 +1868,7 @@ const tmp=el.cloneNode(false);
 tmp.innerHTML=html;
 morphdom(el,tmp,{childrenOnly:true,onBeforeElUpdated:function(from,to){
 if(from.isEqualNode(to))return false;
+if(from.tagName==='CANVAS')return false;
 const a=document.activeElement;
 if(a&&a!==document.body&&(from===a||from.contains(a))&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
 return true;
@@ -1863,7 +1891,7 @@ setHTML(app,layout('<div id="screen-root">'+main+'</div>'));
 renderOverlay();
 requestAnimationFrame(()=>{
 if(ui.screen==='assets'){const ck=[state.prefs.range,state.asset.value,state.asset.series.length,state.lang,totalTasks(state)].join('|');if(ck!==chartKey){chartKey=ck;destroyCharts();loadChartsIntoScreen();}}
-else if(Object.keys(ui.charts).length)destroyCharts();
+else if(Object.keys(ui.charts).length){destroyCharts();chartKey='';}
 if(ui.screen==='today')drawSpark();
 if(ui.screen==='sync')fillBackups();
 if(ui.drawer&&ui.drawer.type==='day')fillPhotos(ui.drawer.d);
@@ -2008,7 +2036,7 @@ else if(op==='import'){state=hydrate(ui.modal.data);state.meta.deviceId=MY_DEVIC
 else if(op==='wipe'){wipeAll();}
 else if(op==='restore'){restoreBackup(ui.modal.ts);}
 break;}
-case 'close-modal':if(el.classList.contains('modal-overlay')&&e.target!==el)break;ui.modal=null;render();break;
+case 'close-modal':{const dlg=document.querySelector('dialog[data-role="modal-dialog"]');if(dlg&&dlg.open){try{dlg.close();}catch(e){}}ui.modal=null;render();break;}
 case 'close-drawer':if(el.classList.contains('overlay')&&e.target!==el)break;ui.drawer=null;ui.editNote=null;clearPhotoUrls();render();break;
 case 'photo-trigger':{const f=document.getElementById('photo-file');if(f)f.click();break;}
 case 'photo-open':photoGet(id).then(row=>{if(row){ui.lightbox={row:row};render();}});break;
@@ -2057,7 +2085,7 @@ else if(p&&(p.v===2||p.v===3)&&p.cats&&p.asset&&p.days){ui.modal={type:'confirm'
 else toast(t('importErr'),'error');}catch(err){toast(t('importErr'),'error');}};
 rd.readAsText(f);e.target.value='';}});
 document.addEventListener('keydown',e=>{
-if(e.key==='Escape'&&!ui.locked){if(ui.lightbox){ui.lightbox=null;render();}else if(ui.modal){ui.modal=null;render();}else if(ui.drawer){ui.drawer=null;ui.editNote=null;clearPhotoUrls();render();}}
+if(e.key==='Escape'&&!ui.locked){if(ui.drawer){ui.drawer=null;ui.editNote=null;clearPhotoUrls();render();}}
 if(e.key==='Enter'){const id=e.target.id;
 if(id==='unlock-input'){e.preventDefault();const b=document.querySelector('[data-action="unlock"]');if(b)b.click();}
 if(id==='ob-name'){e.preventDefault();const b=document.querySelector('[data-action="ob-next"]');if(b)b.click();}

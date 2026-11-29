@@ -1871,10 +1871,15 @@ s.onerror=()=>{chartLibPromise=null;res(false);};
 document.head.appendChild(s);});
 return chartLibPromise;}
 function chartBoxesLoading(){document.querySelectorAll('.chart-box').forEach(b=>{b.innerHTML='<div class="muted" style="display:flex;align-items:center;justify-content:center;height:100%;font-size:12px">⏳ …</div>';});}
+let chartLoadTries=0;
 function loadChartsIntoScreen(){
 if(window.Chart){initCharts();return;}
+if(chartLoadTries>=2){initCharts();return;}
 chartBoxesLoading();
-ensureChartLib().then(()=>{if(ui.screen==='assets'){destroyCharts();initCharts();}});}
+chartLoadTries++;
+ensureChartLib().then(ok=>{if(ui.screen!=='assets')return;
+if(ok){chartLoadTries=0;chartKey='';render();}
+else{initCharts();}});}
 function initCharts(){if(typeof Chart==='undefined'){document.querySelectorAll('.chart-box').forEach(b=>{b.innerHTML='<div class="muted" style="display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;text-align:center;padding:12px">'+t('chartOffline')+'</div>';});return;}
 Chart.defaults.font.family='Manrope, system-ui, sans-serif';Chart.defaults.color='#8a93b8';
 const idx=document.getElementById('chart-index');

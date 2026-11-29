@@ -1403,6 +1403,39 @@ const day=ensureDay(d);day.photos=(day.photos||0)+1;
 state.counters.photos=(state.counters.photos||0)+1;}))
 .then(next).catch(err=>{toast(err==='big'?t('photoBig'):t('photoErr'),'error');next();});};
 next();}
+/* ================= TODAY ACTIONS & DONATIONS ================= */
+const VQ_DONATE={boosty:'https://boosty.to/veroquest',tiers:[
+{p:100,n:['☕ Кофе','☕ Coffee'],d:['Чашка кофе автору и имя в списке поддержавших.','A coffee for the author and your name among supporters.']},
+{p:500,n:['⚡ Поддержка','⚡ Support'],d:['Ранний доступ к фичам и голос в опросах развития.','Early access to features and a vote in development polls.'],hot:true},
+{p:1500,n:['🚀 Спонсор','🚀 Sponsor'],d:['Предложения новых сфер и упоминание в changelog.','Propose new life spheres and get a changelog mention.']},
+{p:5000,n:['💎 Меценат','💎 Patron'],d:['Имя на странице «О проекте» и личная связь с автором.','Your name on the About page and a direct line to the author.']}]};
+const DL=(ru,en)=>state.lang==='en'?en:ru;
+function renderTodayActions(){
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!matchMedia('(display-mode: standalone)').matches;
+return '<div class="today-actions">'+
+'<div id="pwa-install-wrap" style="display:none;flex:1;min-width:170px"><button id="pwa-install-btn" class="btn primary full" onclick="installPWA()" style="display:none">📲 '+DL('Установить приложение','Install app')+'</button></div>'+
+'<span class="pwa-installed-chip">✓ '+DL('приложение установлено','app installed')+'</span>'+
+'<button class="btn donate" data-action="donate-open">☕ '+DL('Поддержать проект','Support the project')+'</button>'+
+(ios?'<span class="ios-hint">'+DL('iPhone: «Поделиться» → «На экран „Домой“», чтобы установить.','iPhone: Share → Add to Home Screen to install.')+'</span>':'')+
+'</div>';}
+function renderDonateInner(){
+const why=[
+['🛡',['Независимость и приватность','Independence & privacy'],['Veroquest живёт без рекламы, трекеров и продажи данных. Донаты — единственный доход, который позволяет держать приложение бесплатным и приватным: серверов нет, значит и сливать нечего.','Veroquest runs without ads, trackers or data selling. Donations are the only income that keeps the app free and private: there are no servers, so there is nothing to leak.']],
+['🧑‍💻',['Время разработки','Development time'],['Каждая фича, фикс и тест — это часы работы. Поддержка превращает вечера энтузиаста в устойчивый темп обновлений: автообновления, фотоотчёты, графики и новые сферы появляются быстрее.','Every feature, fix and test is hours of work. Support turns enthusiast evenings into a steady release pace: auto-updates, photo reports, charts and new spheres ship faster.']],
+['🌐',['Инфраструктура','Infrastructure'],['Домен и хостинг стоят денег каждый год. Донаты покрывают их, чтобы ссылка Veroquest никогда не умерла и не переехала на чужую платформу с рекламой.','Domain and hosting cost money every year. Donations cover them so the Veroquest link never dies and never moves to an ad-ridden platform.']],
+['⚖️',['Честность не продаётся','Honesty is not for sale'],['Донаты НЕ влияют на индекс, серии и награды. Прокачать себя можно только делами — деньги поддерживают инструмент, а не покупают прогресс.','Donations do NOT affect index, streaks or rewards. Progress is earned only by deeds — money supports the tool, it never buys progress.']],
+['📊',['Прозрачность','Transparency'],['Раз в месяц публикуется отчёт: сколько пришло и куда ушло. Ниже — постоянная структура расходов, чтобы ты видел, что именно финансируешь.','A monthly report shows what came in and where it went. Below is the standing budget split so you can see what you fund.']]];
+const budget=[[60,'#2dd4a0',DL('разработка','development')],[20,'#5b6cff',DL('инфраструктура','infrastructure')],[10,'#c855f7',DL('дизайн и контент','design & content')],[10,'#ffb020',DL('резерв','reserve')]];
+const li=state.lang==='en'?1:0;
+return '<div class="don-hero"><span class="dh-ico">☕</span><div><div style="font-family:var(--disp);font-weight:800;font-size:18px">'+DL('Почему донаты важны','Why donations matter')+'</div><div class="hint">'+DL('Veroquest — честная RPG жизни без рекламы и подписок. Вот что именно держит твоя поддержка.','Veroquest is an honest life RPG with no ads and no subscriptions. Here is exactly what your support keeps alive.')+'</div></div></div>'+
+'<div class="don-why">'+why.map(w=>'<div class="dw"><span class="i">'+w[0]+'</span><div><b>'+w[1][li]+'</b><span>'+w[2][li]+'</span></div></div>').join('')+'</div>'+
+'<div class="set-label">'+DL('Куда идут деньги','Where the money goes')+'</div>'+
+'<div class="don-budget">'+budget.map(b=>'<div class="bb"><span>'+b[2]+'</span><span class="bar"><i style="width:'+b[0]+'%;background:'+b[1]+'"></i></span><span style="text-align:right;font-family:var(--mono)">'+b[0]+'%</span></div>').join('')+'</div>'+
+'<div class="set-label">'+DL('Уровни поддержки','Support tiers')+'</div>'+
+'<div class="don-tiers">'+VQ_DONATE.tiers.map(t=>'<button class="don-tier'+(t.hot?' hot':'')+'" data-action="donate-link" data-url="'+VQ_DONATE.boosty+'"><span class="tn">'+t.n[li]+'</span><span class="tp">'+t.p+' ₽</span><span class="td">'+t.d[li]+'</span></button>').join('')+'</div>'+
+'<div class="set-row"><button class="btn ghost" style="flex:1" data-action="donate-copy" data-url="'+VQ_DONATE.boosty+'">🔗 '+DL('Скопировать ссылку','Copy link')+'</button><button class="btn gold" style="flex:1" data-action="donate-link" data-url="'+VQ_DONATE.boosty+'">☕ '+DL('Открыть Boosty','Open Boosty')+'</button></div>'+
+'<div class="don-note">'+DL('Донаты добровольны и не дают игровых преимуществ. Если сейчас не время — просто пользуйся приложением: оно полностью бесплатно, и так будет всегда.','Donations are voluntary and grant no gameplay advantage. If now is not the time — just use the app: it is fully free, and always will be.')+'</div>'+
+'<div class="set-row"><button class="btn ghost full" data-action="close-modal">'+DL('Закрыть','Close')+'</button></div>';}
 /* ================= M7: SHARE CARD ================= */
 function cardWrap(x,text,cx,cy,mw,lh,maxLines){const words=String(text).split(/\s+/);const lines=[];let line='';
 for(let i=0;i<words.length;i++){const test=line?line+' '+words[i]:words[i];
@@ -1585,7 +1618,8 @@ const cats='<div class="section-title">'+t('categories')+'</div><div class="cat-
 const cc=s.cats[c];const n=todayTasks(c).length;
 return '<div class="cat-tile" style="--cc:'+META[c].color+'" data-action="go-cat" data-cat="'+c+'" role="button"><div class="cat-ico">'+META[c].icon+'</div><div class="cat-body"><div class="cat-name">'+catTitle(c)+'<span class="cat-cp">'+cc.cp+'/10 CP</span></div><div class="bar"><div class="bar-fill" style="width:'+cc.cp*10+'%"></div></div><div class="cat-meta"><span>🔥 '+catStreak(cc)+'</span><span>✅ '+cc.done+'</span><span>📋 '+n+' '+t('tasksToday')+'</span></div></div></div>';}).join('')+'</div>';
 const combo=s.combo.day===today&&s.combo.n>0?'<div class="event" style="border-color:rgba(255,176,32,.45);color:var(--amb)">'+t('comboToast')+': ×'+s.combo.n+'</div>':'';
-return '<div class="screen">'+hero+streak+mirror+ev+combo+quest+activeHtml+focus+cats+'</div>';}
+const todayActions=renderTodayActions();
+return '<div class="screen">'+hero+todayActions+streak+mirror+ev+combo+quest+activeHtml+focus+cats+'</div>';}
 /* ================= RENDER: CATEGORY ================= */
 function renderCategory(cat){const s=state;const c=s.cats[cat];const list=todayTasks(cat);
 const head='<div class="back-row"><button class="btn icon" data-action="nav-today" aria-label="'+t('back')+'">←</button><div class="title">'+META[cat].icon+' '+catTitle(cat)+'</div><span class="pill coin">🪙 '+fmt(s.coins)+'</span></div>';
@@ -1809,6 +1843,7 @@ else if(m.type==='changelog'){inner='<div class="modal-title">✨ '+t('changelog
 [['💾','cl1'],['🛰','cl2'],['🚀','cl3'],['🛡','cl4'],['📅','cl5']].map(([i,k])=>'<div><span class="ci">'+i+'</span><span>'+t(k)+'</span></div>').join('')+'</div>'+
 '<div class="modal-actions"><button class="btn primary" data-action="close-modal">'+t('gotIt')+'</button></div>';}
 else if(m.type==='confirm'){inner='<div class="modal-title">'+m.title+'</div><div class="muted" style="font-size:13px;line-height:1.6">'+m.text+'</div><div class="modal-actions"><button class="btn danger" data-action="confirm-ok">'+(m.op==='restore'?t('restore'):t('resetBtn'))+'</button><button class="btn ghost" data-action="close-modal">'+t('cancel')+'</button></div>';}
+else if(m.type==='donate'){inner=renderDonateInner();}
 return '<dialog class="modal" data-role="modal-dialog">'+inner+'</dialog>';}
 function renderLock(){return '<div class="lock-overlay"><div class="lock-card'+(ui.lockErr?' err':'')+'">'+logo(44)+
 '<div style="font-family:var(--disp);font-weight:900;font-size:17px">🔐 '+t('lockTitle')+'</div>'+
@@ -1971,6 +2006,7 @@ else if(Object.keys(ui.charts).length){destroyCharts();chartKey='';}
 if(ui.screen==='today')drawSpark();
 if(ui.screen==='sync')fillBackups();
 if(ui.drawer&&ui.drawer.type==='day')fillPhotos(ui.drawer.d);
+if(ui.screen==='today')refreshPwaInstall();
 setSaveIndicator(ui.saveMode);
 updateTimerDom();
 refreshPwaInstall();
@@ -2124,6 +2160,11 @@ const dd=parseDate(row.day);const day=ensureDay(dd===null?dayNow():dd);
 day.photos=Math.max(0,(day.photos||0)-1);
 if(ui.lightbox)ui.lightbox=null;
 save();snd('tap');toast(t('photoDeleted'),'ice');render();});});break;}
+case 'donate-open':ui.modal={type:'donate'};snd('tap');render();break;
+case 'donate-link':{const u=el.dataset.url||VQ_DONATE.boosty;window.open(u,'_blank','noopener');break;}
+case 'donate-copy':{const u=el.dataset.url||VQ_DONATE.boosty;
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(()=>toast(DL('Ссылка скопирована','Link copied'),'success')).catch(()=>toast(u,'ice'));}
+else{toast(u,'ice');}break;}
 case 'toast-act':{const fn=toastActions[el.dataset.tid];delete toastActions[el.dataset.tid];
 const tt=e.target.closest('.toast');if(tt)tt.remove();if(fn)fn();break;}
 case 'ob-next':{const o=ui.ob;
@@ -2274,8 +2315,8 @@ function refreshPwaInstall(){
 const wrap=document.getElementById('pwa-install-wrap');
 const btn=document.getElementById('pwa-install-btn');
 const canInstall=('serviceWorker' in navigator)&&!matchMedia('(display-mode: standalone)').matches;
-if(wrap)wrap.style.display=canInstall?'block':'none';
 let has=false;try{has=!!deferredPrompt;}catch(e){has=false;}
+if(wrap)wrap.style.display=(canInstall&&has)?'block':'none';
 if(btn)btn.style.display=has?'inline-flex':'none';
 }
 /* ===== PWA: регистрация Service Worker ===== */
@@ -2314,11 +2355,8 @@ let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  // Показываем кнопку установки в интерфейсе
-  const installBtn = document.getElementById('pwa-install-btn');
-  if (installBtn) installBtn.style.display = 'inline-flex';
+  refreshPwaInstall();
 });
-
 window.installPWA = async function() {
   if (!deferredPrompt) {
     toast('Приложение уже установлено или установка недоступна', 'ice');
@@ -2330,14 +2368,11 @@ window.installPWA = async function() {
     toast('⚔️ Veroquest установлен! Ищи иконку на рабочем столе.', 'success');
   }
   deferredPrompt = null;
-  const installBtn = document.getElementById('pwa-install-btn');
-  if (installBtn) installBtn.style.display = 'none';
+  refreshPwaInstall();
 };
-
 window.addEventListener('appinstalled', () => {
   deferredPrompt = null;
-  const installBtn = document.getElementById('pwa-install-btn');
-  if (installBtn) installBtn.style.display = 'none';
+  refreshPwaInstall();
   toast('🎉 Приложение установлено!', 'success');
 });
 </script>

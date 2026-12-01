@@ -1,31 +1,26 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Veroquest — Новый год. Новый человек. | Честная RPG жизни</title>
-<meta name="description" content="Доказательства вместо обещаний. Индекс активов, серии и фотоотчёты вместо списков желаний. Pro-лицензия 490 ₽ до 24 декабря. Релиз 15.12.">
-<meta property="og:title" content="Veroquest — Новый год. Новый человек.">
-<meta property="og:description" content="Доказательства вместо обещаний. 16 дней до нового года — построй систему, которая не даст соврать себе в январе. Pro 490 ₽ до 24.12.">
-  <meta charset="UTF-8">
-<meta name="description" content="Приложение Veroquest: индекс себя, серии, цели, привычки, календарь и фотоотчёты. Работает офлайн, данные только на устройстве.">
-<meta name="robots" content="noindex,follow">
-<link rel="image_src" href="https://toni-maker-rgb.github.io/veroquest/assets/og-image.png">
-
+<meta name="description" content="Доказательства вместо обещаний. Индекс активов, серии и фотоотчёты вместо списков желаний. Бесплатно навсегда; Pro-лицензия 490 ₽ до 24 декабря. Релиз 15.12.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://toni-maker-rgb.github.io/veroquest/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Veroquest">
-<meta property="og:url" content="https://toni-maker-rgb.github.io/veroquest/app/">
-<meta property="og:title" content="Veroquest — честная RPG жизни">
-<meta property="og:description" content="Прокачай не персонажа. Прокачай себя. Индекс активов, серии, цели и фотоотчёты — offline, данные только на устройстве.">
+<meta property="og:url" content="https://toni-maker-rgb.github.io/veroquest/">
+<meta property="og:title" content="Veroquest — Новый год. Новый человек.">
+<meta property="og:description" content="Доказательства вместо обещаний. 16 дней до нового года — построй систему, которая не даст соврать себе в январе. Pro 490 ₽ до 24.12.">
 <meta property="og:image" content="https://toni-maker-rgb.github.io/veroquest/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Veroquest — индекс себя 1 284, серия 27 дней, offline-first RPG жизни">
 <meta property="og:locale" content="ru_RU">
-
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Veroquest — честная RPG жизни">
-<meta name="twitter:description" content="Индекс активов вместо очков опыта. Offline-first, без рекламы и трекеров.">
+<meta name="twitter:title" content="Veroquest — Новый год. Новый человек.">
+<meta name="twitter:description" content="Индекс активов вместо очков опыта. Offline-first, без рекламы и трекеров. Pro 490 ₽ до 24.12.">
 <meta name="twitter:image" content="https://toni-maker-rgb.github.io/veroquest/assets/og-image.png">
-<title>Veroquest — приложение · честная RPG жизни</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 29 12 16 30 3 12Z' fill='%235b6cff'/%3E%3Cpath d='M6 15h6l2-5 4 9 2-4h6' stroke='%23ffb020' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,14 +74,15 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .nav-links a:hover{color:var(--ink)}
 .nav-links a::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:2px;background:linear-gradient(90deg,var(--ind),var(--mag));transform:scaleX(0);transform-origin:left;transition:transform .3s}
 .nav-links a:hover::after{transform:scaleX(1)}
-.nav-cta{padding:10px 20px;border-radius:12px;background:linear-gradient(135deg,var(--ind),var(--vio));font-size:13px;font-weight:800;color:#fff;box-shadow:0 4px 18px rgba(91,108,255,.35);transition:transform .15s,box-shadow .2s;white-space:nowrap}
-.nav-cta:hover{transform:translateY(-1px);box-shadow:0 6px 26px rgba(139,92,246,.55)}
+.nav-cta{padding:10px 20px;border-radius:12px;background:linear-gradient(135deg,#ffb020,#ff6b5e);font-size:13px;font-weight:800;color:#1a0f00;box-shadow:0 4px 18px rgba(255,176,32,.35);transition:transform .15s,box-shadow .2s;white-space:nowrap}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 6px 26px rgba(255,176,32,.55)}
 @media (max-width:860px){.nav-links{display:none}}
 
 /* === HERO === */
 .hero{padding:80px 0 100px;position:relative;overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center}
 @media (max-width:960px){.hero-grid{grid-template-columns:1fr;gap:40px}}
+.hero-eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:#ffd88a;text-transform:uppercase;margin-bottom:14px}
 .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:20px;background:rgba(45,212,160,.08);border:1px solid rgba(45,212,160,.4);color:var(--grn);font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.06em;margin-bottom:24px}
 .hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--grn);box-shadow:0 0 10px var(--grn);animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.4}}
@@ -197,6 +193,19 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .feature h4{font-family:var(--disp);font-weight:700;font-size:18px;margin-bottom:10px}
 .feature p{font-size:14px;color:var(--mut);line-height:1.55}
 
+/* === PRO === */
+.pro-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:48px}
+@media (max-width:1000px){.pro-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){.pro-grid{grid-template-columns:1fr}}
+.pro-item{background:linear-gradient(165deg,rgba(255,176,32,.07),rgba(16,20,42,.85));border:1px solid rgba(255,176,32,.3);border-radius:18px;padding:22px}
+.pro-item .ico{font-size:28px;margin-bottom:12px}
+.pro-item h4{font-family:var(--disp);font-weight:700;font-size:15.5px;margin-bottom:8px}
+.pro-item p{font-size:13px;color:var(--mut);line-height:1.5}
+.pro-ladder{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:36px;font-family:var(--mono);font-size:13px;font-weight:700}
+.pro-ladder span{padding:8px 14px;border-radius:12px;border:1px solid var(--line2)}
+.pro-ladder .now{border-color:rgba(255,176,32,.5);color:#ffd88a;background:rgba(255,176,32,.08)}
+.pro-note{margin-top:22px;font-size:13.5px;color:var(--mut);text-align:center}
+
 /* === HONESTY === */
 .honesty{text-align:center}
 .honesty-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:56px;max-width:980px;margin-left:auto;margin-right:auto}
@@ -225,7 +234,7 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .faq-answer{padding:0 24px 22px;font-size:14.5px;color:var(--mut);line-height:1.6}
 .faq-answer b{color:var(--ink)}
 
-/* === DONATE === */
+/* === MONETIZATION === */
 .donate{text-align:center;position:relative}
 .donate::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80%;height:80%;background:radial-gradient(circle,rgba(255,176,32,.12),transparent 70%);pointer-events:none;z-index:-1}
 .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:56px;max-width:1100px;margin-left:auto;margin-right:auto}
@@ -234,7 +243,7 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .tier{background:linear-gradient(165deg,rgba(27,34,68,.55),rgba(16,20,42,.9));border:1px solid var(--line);border-radius:22px;padding:28px 22px;text-align:left;position:relative;transition:transform .3s,border-color .3s,box-shadow .3s;display:flex;flex-direction:column}
 .tier:hover{transform:translateY(-6px);border-color:var(--tc,var(--ind));box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 30px color-mix(in srgb,var(--tc,var(--ind)) 30%,transparent)}
 .tier.featured{border-color:rgba(255,176,32,.5);background:linear-gradient(165deg,rgba(255,176,32,.1),rgba(16,20,42,.9))}
-.tier.featured::before{content:'ПОПУЛЯРНО';position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--amb),var(--ember));color:#1a0f00;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.15em;padding:4px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(255,176,32,.4)}
+.tier.featured::before{content:'ДО 24.12';position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--amb),var(--ember));color:#1a0f00;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.15em;padding:4px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(255,176,32,.4)}
 .tier-ico{font-size:36px;margin-bottom:14px;filter:drop-shadow(0 4px 14px color-mix(in srgb,var(--tc,var(--ind)) 50%,transparent))}
 .tier-name{font-family:var(--disp);font-weight:800;font-size:18px;margin-bottom:6px}
 .tier-price{font-family:var(--mono);font-weight:700;font-size:28px;color:var(--tc,var(--ind));margin-bottom:4px;line-height:1}
@@ -305,10 +314,11 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
       <a href="#philosophy">Философия</a>
       <a href="#how">Как работает</a>
       <a href="#features">Возможности</a>
+      <a href="#pro">Pro</a>
       <a href="#faq">FAQ</a>
-      <a href="#donate">Поддержать</a>
+      <a href="#donate">Чаевые</a>
     </div>
-    <a href="#donate" class="nav-cta">☕ Поддержать</a>
+    <a href="#campaign" class="nav-cta">🔥 Pro 490 ₽</a>
   </div>
 </nav>
 
@@ -317,13 +327,15 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
   <div class="container">
     <div class="hero-grid">
       <div class="reveal">
-        <div class="hero-badge"><span class="dot"></span>v3.0 FINAL · Честная RPG жизни</div>
+        <div class="hero-eyebrow">🎄 Новый год. Новый человек. · релиз 15.12</div>
+        <div class="hero-badge"><span class="dot"></span>Доказательства вместо обещаний</div>
         <h1>Прокачай не персонажа.<br><span class="underline">Прокачай <span class="grad">себя.</span></span></h1>
         <p class="hero-sub">
           <b>Veroquest</b> — трекер, который не врёт. Каждое действие — сделка с будущим собой. Пропущенный день не исчезает — он падает на графике. <b>Как и в жизни.</b>
         </p>
         <div class="hero-ctas">
           <a href="app/" class="btn btn-primary">▶ Открыть приложение</a>
+          <a href="#campaign" class="btn btn-gold">🔥 Забрать Pro за 490 ₽</a>
           <a href="#philosophy" class="btn btn-ghost">Узнать философию →</a>
         </div>
         <div class="hero-proof">
@@ -432,7 +444,7 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
           <li>XP только за <b>реально выполненные</b> задания</li>
           <li>График — зеркало, а не украшение</li>
           <li>Данные <b>только на твоём устройстве</b>, подписаны HMAC</li>
-          <li><b>Бесплатно навсегда</b>. Поддерживается донатами</li>
+          <li><b>Ядро бесплатно навсегда</b>. Pro — разовая лицензия, не подписка</li>
         </ul>
       </div>
     </div>
@@ -521,6 +533,33 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
   </div>
 </section>
 
+<!-- PRO -->
+<section class="section" id="pro" style="padding-top:0">
+  <div class="container">
+    <div class="reveal" style="text-align:center">
+      <span class="eyebrow">Pro · разовая лицензия</span>
+      <h2 class="section-title">Ядро бесплатно. <span class="grad">Pro — по желанию.</span></h2>
+      <p class="section-sub">Pro не запирает честность: индекс, серии, цели и фотоотчёты остаются бесплатными навсегда. Pro добавляет инструменты тем, кто строит систему всерьёз — и оплачивает развитие проекта без рекламы и подписок.</p>
+    </div>
+    <div class="pro-grid">
+      <div class="pro-item reveal"><div class="ico">🧩</div><h4>Свои сферы и задания</h4><p>Кастомные сферы и задания под твою жизнь, а не только готовые пять.</p></div>
+      <div class="pro-item reveal delay-1"><div class="ico">📤</div><h4>CSV-экспорт</h4><p>Вся история в таблице: для своих графиков, анализа и архива. Без облака.</p></div>
+      <div class="pro-item reveal delay-2"><div class="ico">🗓</div><h4>Годовой отчёт</h4><p>Карточка «Отчёт честности» за год одним PNG — для итогов и сторис.</p></div>
+      <div class="pro-item reveal delay-3"><div class="ico">🎨</div><h4>Три темы</h4><p>Включая OLED-чёрный: приложение выглядит как твоё, а не как все.</p></div>
+      <div class="pro-item reveal delay-4"><div class="ico">📦</div><h4>Пакеты квестов</h4><p>Спорт, учёба, финансы, отношения — JSON-импорт готовых программ.</p></div>
+    </div>
+    <div class="pro-ladder reveal">
+      <span class="now">15–24.12 · 490 ₽</span>
+      <span>25–31.12 · 990 ₽</span>
+      <span>с 01.01 · 1490 ₽</span>
+    </div>
+    <p class="pro-note reveal">Активация офлайн, лицензия подписана криптографически. Купил один раз — пользуешься всегда, обновления версии бесплатно.</p>
+    <div style="text-align:center;margin-top:28px" class="reveal">
+      <a href="https://boosty.to/veroquest" target="_blank" rel="noopener" class="btn btn-gold">🔥 Забрать Pro за 490 ₽</a>
+    </div>
+  </div>
+</section>
+
 <!-- HONESTY CODE -->
 <section class="section honesty" style="background:linear-gradient(180deg,transparent,rgba(200,85,247,.03),transparent)">
   <div class="container">
@@ -569,7 +608,31 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
       <details class="faq-item reveal">
         <summary>Это правда бесплатно? В чём подвох?</summary>
         <div class="faq-answer">
-          <b>Никакого подвоха.</b> Veroquest — персональный проект, который живёт на донаты пользователей. Приложение — один HTML-файл, который ты можешь сохранить себе навсегда. Никаких серверов, подписок, скрытых платежей. Все данные хранятся только на твоём устройстве.
+          <b>Подвоха нет.</b> Ядро Veroquest — индекс, серии, цели, привычки, календарь, фотоотчёты — бесплатно навсегда. Проект живёт с <b>разовых Pro-лицензий и паков квестов</b>, а не с подписок, рекламы или продажи данных. Донаты — чаевые по желанию, они не входят в план доходов. Никаких серверов: все данные только на твоём устройстве.
+        </div>
+      </details>
+      <details class="faq-item reveal">
+        <summary>Что входит в Pro и сколько стоит?</summary>
+        <div class="faq-answer">
+          Pro добавляет: <b>кастомные сферы и задания, CSV-экспорт, годовой отчёт-карточку, три темы и пакеты квестов</b>. Цена лестницей кампании: <b>490 ₽ до 24 декабря</b>, 990 ₽ с 25 по 31 декабря, 1490 ₽ с 1 января. Это разовая покупка: активация офлайн, лицензия подписана, обновления версии бесплатно.
+        </div>
+      </details>
+      <details class="faq-item reveal">
+        <summary>Почему разовая лицензия, а не подписка?</summary>
+        <div class="faq-answer">
+          Подписка заставляет продукт удерживать тебя тревоги и напоминаниями — это конфликт с философией честности. <b>Разовая лицензия выравнивает интересы:</b> я зарабатываю, когда продукт действительно полезен, а не когда ты забыл отменить списание. Ты платишь один раз и владеешь инструментом навсегда.
+        </div>
+      </details>
+      <details class="faq-item reveal">
+        <summary>Как оплатить и получить лицензию?</summary>
+        <div class="faq-answer">
+          Оплата на <b>Boosty</b> (уровень Pro или программа). После оплаты лицензия выдаётся файлом/кодом: вставляешь его в разделе активации приложения — подпись проверяется офлайн. На каждое поступление автор выдаёт <b>чек самозанятого</b>. Возврат — 7 дней без вопросов.
+        </div>
+      </details>
+      <details class="faq-item reveal">
+        <summary>Что за программа «31 день: новый человек»?</summary>
+        <div class="faq-answer">
+          Когорта <b>15 декабря → 14 января</b>: Pro-лицензия + 31-дневный пак квестов + недельные отчёты + закрытый Telegram-чат участников. Идея простая: войти в новый год не с обещаниями, а с системой и доказательствами. До 24 декабря — 990 ₽, дальше 1490 ₽.
         </div>
       </details>
       <details class="faq-item reveal">
@@ -593,7 +656,7 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
       <details class="faq-item reveal">
         <summary>Что будет, если выйдет новая версия?</summary>
         <div class="faq-answer">
-          <b>Ничего не потеряется.</b> Данные хранятся отдельно от кода приложения и подписаны. Когда выходит новая версия, ты просто открываешь новый файл — миграция автоматически переносит прогресс и создаёт резервную копию старой схемы. Поддерживаются пути v1 → v2 → v3.
+          <b>Ничего не потеряется.</b> Данные хранятся отдельно от кода приложения и подписаны. Когда выходит новая версия, ты просто открываешь новый файл — миграция автоматически переносит прогресс и создаёт резервную копию старой схемы. Поддерживаются пути v1 → v2 → v3. Установленное PWA обновляется само.
         </div>
       </details>
       <details class="faq-item reveal">
@@ -605,6 +668,7 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     </div>
   </div>
 </section>
+
 <!-- ===== КАМПАНИЯ: Новый год. Новый человек. ===== -->
 <section id="campaign" style="max-width:1080px;margin:0 auto;padding:34px 20px">
 <div style="border:1px solid rgba(91,108,255,.35);border-radius:22px;padding:26px 22px;background:linear-gradient(160deg,rgba(91,108,255,.12),rgba(200,85,247,.07) 55%,rgba(45,212,160,.06))">
@@ -633,88 +697,88 @@ var d=Math.max(0,s.t.getTime()-now),dd=Math.floor(d/864e5),hh=Math.floor(d%864e5
 cd.textContent=(dd>0?dd+'д ':'')+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');lb.textContent=s.l;}
 tick();setInterval(tick,1000);})();
 </script>
-<!-- DONATE -->
+
+<!-- MONETIZATION / TIPS -->
 <section class="section donate" id="donate">
   <div class="container">
     <div class="reveal">
-      <span class="eyebrow">Поддержать создателя</span>
-      <h2 class="section-title">Проект живёт, <span class="grad">пока ты рядом</span></h2>
-      <p class="section-sub">Veroquest — независимый проект без инвесторов и рекламы. Каждая чашка кофе помогает развивать приложение, добавлять новые сферы, задания и механики.</p>
+      <span class="eyebrow">Монетизация · без рекламы и инвесторов</span>
+      <h2 class="section-title">Бесплатно навсегда. <span class="grad">Pro — по желанию.</span></h2>
+      <p class="section-sub">Разработка живёт с разовых Pro-лицензий и паков квестов. Донаты — чаевые автору, а не план доходов. Никаких подписок, рекламы и продажи данных: проект отвечает только перед тобой.</p>
     </div>
 
     <div class="tiers">
-      <div class="tier reveal" style="--tc:#39c6ff">
-        <div class="tier-ico">☕</div>
-        <div class="tier-name">Кофе</div>
-        <div class="tier-price">100 ₽ <small>/ раз</small></div>
-        <div class="tier-desc">Маленькая поддержка, которая очень заметна. Как «спасибо» за работу.</div>
-        <ul class="tier-perks">
-          <li>Чашка кофе автору</li>
-          <li>Имя в списке поддержавших</li>
-          <li>Мотивация продолжать</li>
-        </ul>
-        <a href="#" class="tier-btn" data-tier="coffee">Поддержать →</a>
-      </div>
-
-      <div class="tier featured reveal delay-1" style="--tc:#ffb020">
+      <div class="tier featured reveal" style="--tc:#ffb020">
         <div class="tier-ico">⚡</div>
-        <div class="tier-name">Поддержка</div>
-        <div class="tier-price">500 ₽ <small>/ раз</small></div>
-        <div class="tier-desc">Ощутимый вклад в развитие. Помогает покрывать время на разработку.</div>
+        <div class="tier-name">Pro · ранняя птаха</div>
+        <div class="tier-price">490 ₽ <small>/ разово</small></div>
+        <div class="tier-desc">Все Pro-инструменты по цене кампании. Действует до 24 декабря.</div>
         <ul class="tier-perks">
-          <li>Всё из «Кофе»</li>
-          <li>Ранний доступ к фичам</li>
-          <li>Голос в опросах по развитию</li>
-          <li>Значок ⚡ в профиле</li>
+          <li>Свои сферы и задания</li>
+          <li>CSV-экспорт и годовой отчёт</li>
+          <li>Три темы + пакеты квестов</li>
+          <li>Офлайн-активация, обновления бесплатно</li>
         </ul>
-        <a href="#" class="tier-btn" data-tier="support">Поддержать →</a>
+        <a href="https://boosty.to/veroquest" target="_blank" rel="noopener" class="tier-btn">Забрать за 490 ₽ →</a>
       </div>
 
-      <div class="tier reveal delay-2" style="--tc:#c855f7">
-        <div class="tier-ico">🚀</div>
-        <div class="tier-name">Спонсор</div>
-        <div class="tier-price">1 500 ₽ <small>/ раз</small></div>
-        <div class="tier-desc">Серьёзная поддержка, которая запускает новые механики и сферы.</div>
+      <div class="tier reveal delay-1" style="--tc:#c855f7">
+        <div class="tier-ico">🗓</div>
+        <div class="tier-name">Программа «31 день»</div>
+        <div class="tier-price">990 ₽ <small>/ когорта</small></div>
+        <div class="tier-desc">15.12 → 14.01: войти в новый год с системой, а не с обещаниями.</div>
         <ul class="tier-perks">
-          <li>Всё из «Поддержки»</li>
-          <li>Предложения новых сфер</li>
-          <li>Упоминание в changelog</li>
-          <li>Значок 🚀 в профиле</li>
+          <li>Всё из Pro</li>
+          <li>31-дневный пак квестов</li>
+          <li>Недельные отчёты и рефлексия</li>
+          <li>Закрытый чат когорты</li>
         </ul>
-        <a href="#" class="tier-btn" data-tier="sponsor">Поддержать →</a>
+        <a href="https://boosty.to/veroquest" target="_blank" rel="noopener" class="tier-btn">Войти в когорту →</a>
+      </div>
+
+      <div class="tier reveal delay-2" style="--tc:#39c6ff">
+        <div class="tier-ico">📦</div>
+        <div class="tier-name">Пак квестов</div>
+        <div class="tier-price">190 ₽ <small>/ пак</small></div>
+        <div class="tier-desc">Готовая программа одной сферы: спорт, учёба, финансы, отношения.</div>
+        <ul class="tier-perks">
+          <li>JSON-импорт в Free и Pro</li>
+          <li>30 дней структурированных заданий</li>
+          <li>Работает офлайн</li>
+        </ul>
+        <a href="https://boosty.to/veroquest" target="_blank" rel="noopener" class="tier-btn">Выбрать пак →</a>
       </div>
 
       <div class="tier reveal delay-3" style="--tc:#2dd4a0">
         <div class="tier-ico">💎</div>
-        <div class="tier-name">Меценат</div>
-        <div class="tier-price">5 000 ₽ <small>/ раз</small></div>
-        <div class="tier-desc">Для тех, кто верит в идею честной RPG жизни по-настоящему.</div>
+        <div class="tier-name">Pro · полный</div>
+        <div class="tier-price">1490 ₽ <small>/ разово</small></div>
+        <div class="tier-desc">Базовая цена с 1 января. Для тех, кто присоединится после кампании.</div>
         <ul class="tier-perks">
-          <li>Всё из «Спонсора»</li>
-          <li>Имя на странице «О проекте»</li>
-          <li>Личная связь с автором</li>
-          <li>Значок 💎 в профиле</li>
+          <li>Все Pro-инструменты</li>
+          <li>Разовая покупка, не подписка</li>
+          <li>Поддержка развития проекта</li>
         </ul>
-        <a href="#" class="tier-btn" data-tier="patron">Поддержать →</a>
+        <a href="https://boosty.to/veroquest" target="_blank" rel="noopener" class="tier-btn">Купить Pro →</a>
       </div>
     </div>
 
     <div class="donate-alt reveal">
-      <h3>Или любым удобным способом</h3>
+      <h3>Чаевые автору (по желанию, не план доходов)</h3>
       <div class="alt-methods">
-        <a href="#" class="alt" data-copy="boosty.link/veroquest">
+        <a href="https://boosty.to/veroquest" target="_blank" rel="noopener" class="alt">
           <span class="alt-ico">🔥</span>
           <div class="alt-info">
             <div class="n">Boosty</div>
-            <div class="v">boosty.link/veroquest</div>
+            <div class="v">boosty.to/veroquest</div>
           </div>
           <span class="arr">→</span>
         </a>
-        <a href="#" class="alt" data-copy="4276 1234 5678 9012">
+        <a href="#" class="alt" data-copy="+7 900 123-45-67">
           <span class="alt-ico">💳</span>
           <div class="alt-info">
             <div class="n">СБП / Карта</div>
-            <div class="v">Tinkoff · по номеру телефона</div>
+            <div class="v">по номеру телефона</div>
           </div>
           <span class="arr">→</span>
         </a>
@@ -728,7 +792,7 @@ tick();setInterval(tick,1000);})();
         </a>
       </div>
       <p style="margin-top:24px;font-size:13px;color:var(--dim);font-style:italic">
-        Нажми на способ оплаты — реквизиты скопируются в буфер обмена.
+        СБП и TON копируются в буфер обмена. Boosty открывает страницу оплаты. Любая сумма — сигнал, что честный продукт нужен.
       </p>
     </div>
   </div>
@@ -742,7 +806,8 @@ tick();setInterval(tick,1000);})();
       <p>Открой Veroquest прямо сейчас. Без регистрации, без установки, без подписок. Только ты и зеркало твоих действий.</p>
       <div class="btns">
         <a href="app/" class="btn btn-primary">▶ Открыть приложение</a>
-        <a href="#donate" class="btn btn-gold">☕ Поддержать проект</a>
+        <a href="https://boosty.to/veroquest" target="_blank" rel="noopener" class="btn btn-gold">🔥 Забрать Pro за 490 ₽</a>
+        <a href="#donate" class="btn btn-ghost">☕ Чаевые автору</a>
       </div>
     </div>
   </div>
@@ -758,7 +823,7 @@ tick();setInterval(tick,1000);})();
           VEROQUEST
         </div>
         <p class="footer-about">
-          Vero (лат. «правда») + quest. Честная RPG жизни. Все данные хранятся только на твоём устройстве.
+          Vero (лат. «правда») + quest. Честная RPG жизни. Все данные хранятся только на твоём устройстве. Кампания «Новый год. Новый человек.» · 15.12.2026 → 14.01.2027.
         </p>
       </div>
       <div>
@@ -767,29 +832,29 @@ tick();setInterval(tick,1000);})();
           <li><a href="#philosophy">Философия</a></li>
           <li><a href="#how">Как работает</a></li>
           <li><a href="#features">Возможности</a></li>
+          <li><a href="#pro">Pro</a></li>
           <li><a href="#faq">FAQ</a></li>
         </ul>
       </div>
       <div>
         <h5>Поддержка</h5>
         <ul>
-          <li><a href="#donate">Поддержать проект</a></li>
-          <li><a href="#">Boosty</a></li>
-          <li><a href="#">Telegram-канал</a></li>
-          <li><a href="#">Написать автору</a></li>
+          <li><a href="https://boosty.to/veroquest" target="_blank" rel="noopener">Boosty · Pro и паки</a></li>
+          <li><a href="https://t.me/veroquest" target="_blank" rel="noopener">Telegram-канал</a></li>
+          <li><a href="https://boosty.to/veroquest" target="_blank" rel="noopener">Написать автору</a></li>
         </ul>
       </div>
       <div>
         <h5>Правовое</h5>
         <ul>
-          <li><a href="#">Лицензия</a></li>
-          <li><a href="#">Политика приватности</a></li>
-          <li><a href="#">Условия использования</a></li>
+          <li><a href="#faq">Лицензия и возвраты</a></li>
+          <li><a href="#faq">Политика приватности</a></li>
+          <li><a href="#faq">Условия использования</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <div>© 2026 Veroquest Project · <span class="seal">sealed · v3.0 FINAL</span></div>
+      <div>© 2026 Veroquest Project · <span class="seal">sealed · релиз 15.12.2026</span></div>
       <div>Персональное использование разрешено · Копирование без разрешения запрещено</div>
     </div>
   </div>
@@ -807,19 +872,20 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-// Copy to clipboard for alt methods
+// Copy to clipboard for alt methods (only elements with data-copy; links navigate normally)
 document.querySelectorAll('.alt').forEach(el => {
   el.addEventListener('click', (e) => {
-    e.preventDefault();
     const text = el.dataset.copy;
     if (!text) return;
+    e.preventDefault();
     const done = () => {
-      const orig = el.querySelector('.v').textContent;
-      el.querySelector('.v').textContent = '✓ Скопировано';
-      el.querySelector('.v').style.color = 'var(--grn)';
+      const vEl = el.querySelector('.v');
+      const orig = vEl.textContent;
+      vEl.textContent = '✓ Скопировано';
+      vEl.style.color = 'var(--grn)';
       setTimeout(() => {
-        el.querySelector('.v').textContent = orig;
-        el.querySelector('.v').style.color = '';
+        vEl.textContent = orig;
+        vEl.style.color = '';
       }, 1600);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -832,25 +898,6 @@ document.querySelectorAll('.alt').forEach(el => {
       try { document.execCommand('copy'); cb(); } catch(_) {}
       ta.remove();
     }
-  });
-});
-
-// Tier buttons → redirect to payment (placeholder)
-document.querySelectorAll('.tier-btn').forEach(btn => {
-  btn.addEventListener('click', (e) => {
-    e.preventDefault();
-    const tier = btn.dataset.tier;
-    // В реальности здесь будет ссылка на Boosty / оплату
-    // Пока — показываем уведомление
-    const toast = document.createElement('div');
-    toast.style.cssText = 'position:fixed;top:24px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#ffb020,#ff6b5e);color:#1a0f00;padding:14px 22px;border-radius:14px;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(255,176,32,.4);z-index:1000;animation:slideDown .3s ease';
-    toast.textContent = '💛 Спасибо! Перенаправляем на страницу оплаты...';
-    document.body.appendChild(toast);
-    setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transition = 'opacity .3s';
-      setTimeout(() => toast.remove(), 300);
-    }, 2500);
   });
 });
 

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#06070d">
+<title>404 · Veroquest</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06070d;--s1:#0b0e1d;--s2:#11152b;--line:rgba(91,108,255,.18);--line2:rgba(91,108,255,.36);--ink:#eef1ff;--mut:#8a93b8;--dim:#5a6284;--ind:#5b6cff;--mag:#c855f7;--gold:#ffb020;--grn:#2dd4a0;--red:#ff4d6d}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scrollbar-color:var(--ind) var(--s1);scrollbar-width:thin}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--s1)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--ind),var(--mag));border-radius:99px;border:2px solid var(--s1)}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,sans-serif;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:-20%;z-index:-1;background:radial-gradient(620px 440px at 18% 12%,rgba(91,108,255,.22),transparent 65%),radial-gradient(560px 420px at 84% 20%,rgba(200,85,247,.15),transparent 65%),radial-gradient(700px 520px at 66% 96%,rgba(255,77,109,.10),transparent 65%);animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(2%,-2%,0) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}.card{animation:none}}
+.card{width:100%;max-width:520px;background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line2);border-radius:24px;padding:34px 28px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.6);animation:rise .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.code{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:clamp(64px,16vw,96px);line-height:1;background:linear-gradient(135deg,#aeb8ff,#e6b8ff 55%,#ffd88a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px rgba(91,108,255,.35))}
+h1{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(17px,4.4vw,21px);letter-spacing:.02em}
+p{color:var(--mut);font-size:14px;line-height:1.6;max-width:400px}
+.quote{font-style:italic;font-weight:700;color:#c9b8e8;font-size:13px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:12px 4px;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+.btn{flex:1;min-width:150px;justify-content:center;display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1px solid var(--line2);background:var(--s2);color:var(--ink);font-weight:800;font-size:14px;padding:13px 18px;border-radius:14px;transition:.16s}
+.btn:hover{transform:translateY(-2px);border-color:var(--ind);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.btn.primary{background:linear-gradient(135deg,var(--ind),var(--mag));border-color:transparent;box-shadow:0 8px 26px rgba(91,108,255,.35)}
+.btn:focus-visible{outline:2px solid var(--grn);outline-offset:3px}
+small{color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:11px}
+</style>
+</head>
+<body>
+<main class="card">
+  <svg width="46" height="46" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g404" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset=".6" stop-color="#c855f7"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><path d="M16 2 29 12 16 30 3 12Z" fill="url(#g404)" opacity=".94"/><path d="M6 15h6l2-5 4 9 2-4h6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="code">404</div>
+  <h1 id="t">Такого квеста не существует</h1>
+  <p id="d">Страница не найдена — возможно, ссылка устарела или в адресе опечатка. Твои данные в безопасности: они хранятся на устройстве и никуда не делись.</p>
+  <div class="quote" id="q">«Каждое «засчитано» без дела — акция, которую ты продал сам себе.»</div>
+  <div class="row">
+    <a class="btn primary" href="/veroquest/" id="home">⚔️ На главную</a>
+    <a class="btn" href="/veroquest/app/" id="app">📱 Открыть приложение</a>
+  </div>
+  <small>VEROQUEST · OFFLINE-FIRST · ДАННЫЕ НА УСТРОЙСТВЕ</small>
+</main>
+<script>
+if((navigator.language||'ru').toLowerCase().indexOf('ru')!==0){
+document.documentElement.lang='en';
+document.getElementById('t').textContent='This quest does not exist';
+document.getElementById('d').textContent='Page not found — the link may be outdated or mistyped. Your data is safe: it lives on your device and has not gone anywhere.';
+document.getElementById('q').textContent='«Every “counted” without a deed is a share you sold to yourself.»';
+document.getElementById('home').textContent='⚔️ Home';
+document.getElementById('app').textContent='📱 Open the app';
+}
+</script>
+</body>
+</html>

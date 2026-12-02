@@ -2442,7 +2442,7 @@ if(chip)chip.style.display=standalone?'inline-flex':'none';
 /* ===== PWA: регистрация Service Worker ===== */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' })
+    navigator.serviceWorker.register('sw.js')
       .then(reg => {
         console.log('[PWA] SW registered, scope:', reg.scope);
         setInterval(()=>{try{reg.update();}catch(e){}},15*60*1000);

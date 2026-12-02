@@ -1,10 +1,11 @@
 /* VEROQUEST PWA · Service Worker */
-const CACHE_NAME = 'veroquest-v3-r4';
+const CACHE_NAME = 'veroquest-v3-r6';
 const OFFLINE_URL = './';
 
 const PRECACHE = [
   './',
   './index.html',
+  './ny-pro.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',

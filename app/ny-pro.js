@@ -1,12 +1,12 @@
-/* ===== VEROQUEST NY+PRO v4 (additive only) ===== */
+/* VEROQUEST · NY + PRO v5 — additive only, never wraps renderers */
 (function(){
 'use strict';
-if(window.__VQNY4__)return;window.__VQNY4__=true;
+if(window.__VQNY5__)return;window.__VQNY5__=true;
 var PRO_KEY='veroquest.pro.v1',THEME_KEY='veroquest.theme.v1';
-var PRO_PUB_JWK={kty:'EC',crv:'P-256',x:'REPLACE_X',y:'REPLACE_Y'};
-var st=document.createElement('style');
-st.textContent='.ny-garland{height:12px;margin:0 14px;background-image:radial-gradient(circle 3px at 10px 6px,#ff4d6d 0 3px,transparent 4px),radial-gradient(circle 3px at 30px 6px,#ffb020 0 3px,transparent 4px),radial-gradient(circle 3px at 50px 6px,#2dd4a0 0 3px,transparent 4px),radial-gradient(circle 3px at 70px 6px,#39c6ff 0 3px,transparent 4px);background-size:80px 12px;background-repeat:repeat-x;animation:vqtw 2.4s ease-in-out infinite}@keyframes vqtw{50%{opacity:.5}}#vq-snow{position:fixed;inset:0;z-index:70;pointer-events:none}.camp-card{border-color:rgba(255,176,32,.4)!important;background:linear-gradient(160deg,rgba(255,176,32,.10),rgba(200,85,247,.06) 60%,rgba(45,212,160,.05))!important}.camp-title{font-family:var(--disp);font-weight:800;font-size:15px;background:linear-gradient(120deg,#ffd88a,#e6b8ff 60%,#a9f0d9);-webkit-background-clip:text;background-clip:text;color:transparent}.pro-ladder{display:flex;gap:6px;flex-wrap:wrap}.pro-ladder span{font-family:var(--mono);font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:9px;border:1px solid var(--line2);color:var(--mut)}.pro-ladder .now{border-color:rgba(255,176,32,.5);color:#ffd88a;background:rgba(255,176,32,.08)}body[data-theme="oled"]{--bg0:#000;--bg1:#05060a;--s1:#0a0d18;--s2:#0e1220;--s3:#12172a}@media (prefers-reduced-motion:reduce){#vq-snow{display:none}.ny-garland{animation:none}}';
-document.head.appendChild(st);
+var PRO_PUB_JWK={kty:'EC',crv:'P-256',x:'cHJoczWD3CdZpQdLQ587tToq4PAoiNl6tUJlSb50aFY',y:'5qcWChL3qk1w1XmTcaNs1KSoEghOT1uhtJQz6HIcU3Y'};
+var css=document.createElement('style');
+css.textContent='.today-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.btn.donate{background:rgba(255,176,32,.13);border-color:rgba(255,176,32,.45);color:var(--amb)}.pwa-installed-chip{display:none;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--grn);border:1px solid rgba(45,212,160,.4);background:rgba(45,212,160,.08);padding:6px 10px;border-radius:12px}.ios-hint{flex-basis:100%;font-size:10.5px;color:var(--dim)}.don-hero{display:flex;gap:12px;align-items:center}.dh-ico{font-size:34px}.don-why{display:flex;flex-direction:column;gap:10px}.dw{display:flex;gap:10px;align-items:flex-start;background:rgba(16,20,42,.6);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.dw .i{font-size:18px}.dw b{display:block;font-size:12.5px;margin-bottom:2px}.dw span{font-size:11.5px;color:var(--mut);line-height:1.5}.don-budget{display:flex;flex-direction:column;gap:6px}.bb{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:11px;color:var(--mut)}.bb .bar{height:6px}.bb .bar i{display:block;height:100%;border-radius:6px}.don-tiers{display:grid;grid-template-columns:1fr 1fr;gap:8px}.don-tier{display:flex;flex-direction:column;gap:3px;text-align:left;background:rgba(16,20,42,.6);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;cursor:pointer;transition:.15s}.don-tier:hover{border-color:var(--amb)}.don-tier.hot{border-color:rgba(255,176,32,.5);background:rgba(255,176,32,.08)}.don-tier .tn{font-weight:800;font-size:12px}.don-tier .tp{font-family:var(--mono);font-weight:700;color:var(--amb);font-size:14px}.don-tier .td{font-size:10.5px;color:var(--mut);line-height:1.4}.don-note{font-size:11px;color:var(--dim);line-height:1.55;font-style:italic}.ny-garland{height:12px;margin:0 14px;background-image:radial-gradient(circle 3px at 10px 6px,#ff4d6d 0 3px,transparent 4px),radial-gradient(circle 3px at 30px 6px,#ffb020 0 3px,transparent 4px),radial-gradient(circle 3px at 50px 6px,#2dd4a0 0 3px,transparent 4px),radial-gradient(circle 3px at 70px 6px,#39c6ff 0 3px,transparent 4px);background-size:80px 12px;background-repeat:repeat-x;animation:vqtw 2.4s ease-in-out infinite}@keyframes vqtw{50%{opacity:.5}}#vq-snow{position:fixed;inset:0;z-index:70;pointer-events:none}.camp-card{border-color:rgba(255,176,32,.4)!important;background:linear-gradient(160deg,rgba(255,176,32,.10),rgba(200,85,247,.06) 60%,rgba(45,212,160,.05))!important}.camp-title{font-family:var(--disp);font-weight:800;font-size:15px;background:linear-gradient(120deg,#ffd88a,#e6b8ff 60%,#a9f0d9);-webkit-background-clip:text;background-clip:text;color:transparent}.pro-ladder{display:flex;gap:6px;flex-wrap:wrap}.pro-ladder span{font-family:var(--mono);font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:9px;border:1px solid var(--line2);color:var(--mut)}.pro-ladder .now{border-color:rgba(255,176,32,.5);color:#ffd88a;background:rgba(255,176,32,.08)}body[data-theme="oled"]{--bg0:#000;--bg1:#05060a;--s1:#0a0d18;--s2:#0e1220;--s3:#12172a}@media (prefers-reduced-motion:reduce){#vq-snow{display:none}.ny-garland{animation:none}}';
+document.head.appendChild(css);
 try{
 Object.assign(I18N.ru,{campTitle:'Новый год. Новый человек.',campSub:'Доказательства вместо обещаний. Pro по цене ранней птицы — до 24 декабря.',campUntil:'до повышения цены',campCta:'🔥 Забрать Pro за 490 ₽',proTitle:'Pro-лицензия',proFree:'Бесплатно',proActive:'Pro активен',proSku:'Тип лицензии',proSince:'Активирована',proActivate:'🔑 Активировать лицензию',proBuy:'🔥 Купить Pro',proCodePh:'Вставь код лицензии VQPRO1.…',proOk:'🎉 Pro активирован',proBad:'Код лицензии повреждён или не подписан',proNeed:'Вставь код лицензии',proCsv:'📤 CSV-экспорт (Pro)',proYear:'🗓 Годовой отчёт (Pro)',proTheme:'🌑 OLED-тема (Pro)',proGate:'Эта функция входит в Pro'});
 Object.assign(I18N.en,{campTitle:'New Year. New You.',campSub:'Proof over promises. Early-bird Pro until Dec 24.',campUntil:'until price rise',campCta:'🔥 Get Pro for 490 ₽',proTitle:'Pro license',proFree:'Free',proActive:'Pro active',proSku:'License type',proSince:'Activated',proActivate:'🔑 Activate license',proBuy:'🔥 Buy Pro',proCodePh:'Paste the VQPRO1.… license code',proOk:'🎉 Pro activated',proBad:'License code is corrupted or unsigned',proNeed:'Paste the license code',proCsv:'📤 CSV export (Pro)',proYear:'🗓 Year report (Pro)',proTheme:'🌑 OLED theme (Pro)',proGate:'This feature is part of Pro'});
@@ -25,9 +25,10 @@ if(!p||!p.id||!p.sku)throw new Error('bad');
 return p;}
 function closePro(){var d=document.getElementById('vq-pro-dialog');if(d){try{d.close();}catch(e){}d.remove();}}
 function openPro(){closePro();var d=document.createElement('dialog');d.className='modal';d.id='vq-pro-dialog';
-d.innerHTML='<div class="modal-title">🔑 '+t('proActivate')+'</div><textarea class="code-box" id="pro-code" placeholder="'+t('proCodePh')+'"></textarea><div class="modal-actions"><button class="btn primary" data-action="pro-activate">'+t('proActivate')+'</button><button class="btn ghost" data-action="pro-close">'+t('cancel')+'</button></div>';
+d.innerHTML='<div class="modal-title">🔑 '+t('proActivate')+'</div><div class="hint">'+DL('Код лицензии приходит после оплаты на Boosty. Вставь его целиком — проверка подписи выполняется офлайн на этом устройстве.','The license code arrives after payment on Boosty. Paste it whole — signature verification runs offline on this device.')+'</div><textarea class="code-box" id="pro-code" placeholder="'+t('proCodePh')+'"></textarea><div class="modal-actions"><button class="btn primary" data-action="pro-activate">'+t('proActivate')+'</button><button class="btn ghost" data-action="pro-close">'+t('cancel')+'</button></div>';
 document.body.appendChild(d);try{d.showModal();}catch(e){}
-d.addEventListener('cancel',function(e){e.preventDefault();closePro();});}
+d.addEventListener('cancel',function(e){e.preventDefault();closePro();});
+d.addEventListener('click',function(e){if(e.target!==d)return;var r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePro();});}
 async function activate(code){if(!subtle){toast(t('proBad'),'error');return;}
 try{var p=await verifyLicense(code);localStorage.setItem(PRO_KEY,JSON.stringify(p));closePro();snd('goal');burst(90);toast(t('proOk'),'gold');render();}
 catch(e){snd('error');toast(t('proBad'),'error');}}
@@ -40,23 +41,27 @@ var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v).repla
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='veroquest-'+dateStr(dayNow())+'.csv';a.click();
 setTimeout(function(){URL.revokeObjectURL(a.href);},3000);toast(t('exported'),'success');}
 async function yearCard(){
+try{if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,1500);})]);}catch(e){}
 var S=1080,cv=document.createElement('canvas');cv.width=S;cv.height=S;var x=cv.getContext('2d');
 x.fillStyle='#06070d';x.fillRect(0,0,S,S);
 x.strokeStyle='rgba(255,176,32,.4)';x.lineWidth=3;x.strokeRect(28,28,S-56,S-56);
 var tg=x.createLinearGradient(70,0,760,0);tg.addColorStop(0,'#ffd88a');tg.addColorStop(.55,'#e6b8ff');tg.addColorStop(1,'#a9f0d9');
 x.fillStyle=tg;x.font='900 58px Unbounded, sans-serif';x.fillText('VEROQUEST · YEAR',70,140);
-x.fillStyle='#eef1ff';x.font='800 42px Manrope, sans-serif';x.fillText(state.name+' · '+rankName(state.level),70,260);
-x.fillStyle='#fff';x.font='700 130px "JetBrains Mono", monospace';x.fillText(fmt(state.asset.value),66,440);
+x.fillStyle='#8a93b8';x.font='700 26px Manrope, sans-serif';x.fillText((state.lang==='en'?'YEAR REPORT · ':'ГОДОВОЙ ОТЧЁТ · ')+t('indexTitle'),74,190);
+x.fillStyle='#eef1ff';x.font='800 42px Manrope, sans-serif';x.fillText(state.name+' · '+rankName(state.level),70,280);
+x.fillStyle='#fff';x.font='700 130px "JetBrains Mono", monospace';x.fillText(fmt(state.asset.value),66,450);
 x.font='700 34px Manrope, sans-serif';
-x.fillStyle='#ffb020';x.fillText('🔥 '+state.streak.best,70,540);
-x.fillStyle='#2dd4a0';x.fillText('✅ '+totalTasks(state),300,540);
-x.fillStyle='#c855f7';x.fillText('🏁 '+state.counters.goalsDone,560,540);
-var bx=70,by=600,bw=S-140,bh=260,ser=getSeries(365).map(function(p){return p.v;});
+x.fillStyle='#ffb020';x.fillText('🔥 '+state.streak.best,70,550);
+x.fillStyle='#2dd4a0';x.fillText('✅ '+totalTasks(state),300,550);
+x.fillStyle='#c855f7';x.fillText('🏁 '+state.counters.goalsDone,560,550);
+var bx=70,by=610,bw=S-140,bh=250,ser=getSeries(365).map(function(p){return p.v;});
 if(ser.length>1){var mn=Math.min.apply(null,ser),mx=Math.max.apply(null,ser),rg=(mx-mn)||1;
 var px=function(i){return bx+i/(ser.length-1)*bw;},py=function(v){return by+bh-8-(v-mn)/rg*(bh-24);};
 x.lineWidth=4;x.lineCap='round';
-for(var i=1;i<ser.length;i++){x.beginPath();x.moveTo(px(i-1),py(ser[i-1]));x.lineTo(px(i),py(ser[i]));x.strokeStyle=ser[i]<ser[i-1]?'#ff4d6d':'#2dd4a0';x.stroke();}}
+for(var i=1;i<ser.length;i++){x.beginPath();x.moveTo(px(i-1),py(ser[i-1]));x.lineTo(px(i),py(ser[i]));x.strokeStyle=ser[i]<ser[i-1]?'#ff4d6d':'#2dd4a0';x.stroke();}
+x.fillStyle='#5a6284';x.font='700 22px Manrope, sans-serif';x.fillText('365 '+t('daysM'),bx,by-12);}
 x.fillStyle='#5a6284';x.font='500 22px "JetBrains Mono", monospace';x.fillText('Veroquest © 2026 · '+dateStr(dayNow())+' · year report',70,1032);
+x.fillStyle=tg;x.font='800 26px Manrope, sans-serif';x.textAlign='right';x.fillText('#Veroquest',S-70,1032);x.textAlign='left';
 var blob=await new Promise(function(res){cv.toBlob(function(b){res(b);},'image/png');});
 if(!blob){toast(t('cardErr'),'error');return;}
 var file=new File([blob],'veroquest-year-'+dateStr(dayNow())+'.png',{type:'image/png'});
@@ -66,19 +71,19 @@ snd('coin');}
 function campHTML(){return '<div class="card camp-card"><div class="camp-title">🎄 '+t('campTitle')+'</div><div class="hint" style="margin:6px 0 8px">'+t('campSub')+'</div><div class="kv"><span class="k">'+t('campUntil')+'</span><span class="v mono" id="camp-cd">…</span></div><div class="set-row" style="margin-top:8px"><a class="btn gold" style="flex:1" target="_blank" rel="noopener" href="'+VQ_DONATE.boosty+'">'+t('campCta')+'</a><button class="btn ghost" style="flex:1" data-action="pro-open">'+(isPro()?'⭐ '+t('proActive'):'🔑 '+t('proActivate'))+'</button></div></div>';}
 function proCardHTML(){var l=lic();
 return '<div class="card set-group" style="border-color:rgba(255,176,32,.4)"><div class="set-label" style="color:var(--amb)">⭐ '+t('proTitle')+' <span class="'+(isPro()?'badge-ok':'badge-warn')+'" style="margin-left:6px">'+(isPro()?'✓ '+t('proActive'):t('proFree'))+'</span></div>'+
-(isPro()?'<div class="kv"><span class="k">'+t('proSku')+'</span><span class="v">'+esc(l.sku)+'</span></div><div class="kv"><span class="k">'+t('proSince')+'</span><span class="v">'+fmtDate(dayOfTs(l.issued||Date.now()),true)+'</span></div>':'<div class="hint">'+DL('Разовая лицензия: CSV-экспорт, годовой отчёт, OLED-тема. Без подписки и серверов.','One-time license: CSV export, year report, OLED theme. No subscription, no servers.')+'</div><div class="pro-ladder"><span class="now">15–24.12 · 490 ₽</span><span>25–31.12 · 990 ₽</span><span>'+DL('с 01.01','from 01.01')+' · 1490 ₽</span></div>')+
+(isPro()?'<div class="kv"><span class="k">'+t('proSku')+'</span><span class="v">'+esc(l.sku)+'</span></div><div class="kv"><span class="k">'+t('proSince')+'</span><span class="v">'+fmtDate(dayOfTs(l.issued||Date.now()),true)+'</span></div>':'<div class="hint">'+DL('Разовая лицензия: CSV-экспорт, годовой отчёт-карточка, OLED-тема и пакеты квестов. Без подписки и без серверов.','One-time license: CSV export, year report card, OLED theme and quest packs. No subscription, no servers.')+'</div><div class="pro-ladder"><span class="now">15–24.12 · 490 ₽</span><span>25–31.12 · 990 ₽</span><span>'+DL('с 01.01','from 01.01')+' · 1490 ₽</span></div>')+
 '<div class="set-row">'+(isPro()?'':'<button class="btn gold" style="flex:1" data-action="pro-open">🔑 '+t('proActivate')+'</button><a class="btn primary" style="flex:1" target="_blank" rel="noopener" href="'+VQ_DONATE.boosty+'">'+t('proBuy')+'</a>')+'</div></div>';}
 function proRowHTML(){var oled=(localStorage.getItem(THEME_KEY)||'default')==='oled';
 return '<div class="set-row"><button class="btn ghost" data-action="csv-export">'+t('proCsv')+'</button><button class="btn ghost" data-action="share-year">'+t('proYear')+'</button><button class="btn'+(oled?' primary':' ghost')+'" data-action="theme-toggle">'+t('proTheme')+'</button></div>';}
 function campTick(){var el=document.getElementById('camp-cd');if(!el)return;
 var end=new Date('2026-12-25T00:00:00').getTime(),d=Math.max(0,end-Date.now());
-if(!d){el.textContent=state.lang==='en'?'price 990 ₽':'цена 990 ₽';return;}
-el.textContent=Math.floor(d/864e5)+(state.lang==='en'?'d ':'д ')+Math.floor(d%864e5/36e5)+(state.lang==='en'?'h ':'ч ')+Math.floor(d%36e5/6e4)+(state.lang==='en'?'m':'м');}
+var txt=!d?(state.lang==='en'?'price 990 ₽':'цена 990 ₽'):(Math.floor(d/864e5)+(state.lang==='en'?'d ':'д ')+Math.floor(d%864e5/36e5)+(state.lang==='en'?'h ':'ч ')+Math.floor(d%36e5/6e4)+(state.lang==='en'?'m':'м'));
+if(el.textContent!==txt)el.textContent=txt;}
 function inject(){try{
 var app=document.getElementById('app');if(!app||!app.children.length)return;
 document.body.dataset.theme=localStorage.getItem(THEME_KEY)||'default';
 var mw=app.querySelector('.main-wrap');
-if(mw&&!mw.querySelector('.ny-garland')){var g=document.createElement('div');g.className='ny-garland';mw.insertBefore(g,mw.querySelector('.main'));}
+if(mw&&!mw.querySelector('.ny-garland')){var g=document.createElement('div');g.className='ny-garland';g.setAttribute('aria-hidden','true');mw.insertBefore(g,mw.querySelector('.main'));}
 var scr=app.querySelector('.screen');if(!scr)return;
 var s=(typeof ui!=='undefined')?ui.screen:'';
 if(s==='today'&&!scr.querySelector('.camp-card')){var w=document.createElement('div');w.innerHTML=campHTML();var an=scr.querySelector('.streak-row');if(an)scr.insertBefore(w.firstElementChild,an);else scr.appendChild(w.firstElementChild);}

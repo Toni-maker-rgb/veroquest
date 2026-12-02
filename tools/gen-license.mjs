@@ -7,9 +7,9 @@ else{
 const {publicKey,privateKey}=crypto.generateKeyPairSync('ec',{namedCurve:'P-256'});
 keys={pub:publicKey.export({format:'jwk'}),priv:privateKey.export({format:'pem',type:'pkcs8'})};
 fs.writeFileSync(KEYFILE,JSON.stringify(keys,null,1));
-console.log('Вставь этот JWK в PRO_PUB_JWK модуля:');
+console.log('Вставь x и y в PRO_PUB_JWK файла app/ny-pro.js:');
 console.log(JSON.stringify({kty:keys.pub.kty,crv:keys.pub.crv,x:keys.pub.x,y:keys.pub.y}));
-console.log('ВАЖНО: tools/pro-key.json — ПРИВАТНЫЙ ключ, не коммить!');
+console.log('ВАЖНО: tools/pro-key.json — приватный ключ, не коммить!');
 }
 const sku=process.argv[2]||'pro';
 const name=process.argv[3]||'';

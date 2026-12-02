@@ -39,7 +39,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/morphdom@2.7.4/dist/morphdom-umd.min.js"></script>
 <style>
 :root{
 --bg0:#06070d;--bg1:#0b0e1a;--s1:#10142a;--s2:#151b36;--s3:#1b2244;--line:#26305a;--line2:#33406e;
@@ -2084,17 +2083,7 @@ const n=s.length;
 if(s[n-1]<s[n-2]){x.beginPath();x.moveTo(px(n-2),py(s[n-2]));x.lineTo(px(n-1),py(s[n-1]));x.strokeStyle='#ff4d6d';x.stroke();}
 x.beginPath();x.arc(px(n-1),py(s[n-1]),2.6,0,Math.PI*2);x.fillStyle=s[n-1]>=s[n-2]?'#2dd4a0':'#ff4d6d';x.fill();}
 /* ================= RENDER ROOT ================= */
-function setHTML(el,html){
-if(!window.morphdom){el.innerHTML=html;return;}
-const tmp=el.cloneNode(false);
-tmp.innerHTML=html;
-morphdom(el,tmp,{childrenOnly:true,onBeforeElUpdated:function(from,to){
-if(from.isEqualNode(to))return false;
-if(from.tagName==='CANVAS')return false;
-const a=document.activeElement;
-if(a&&a!==document.body&&(from===a||from.contains(a))&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
-return true;
-}});}
+function setHTML(el,html){el.innerHTML=html;}
 let chartKey='';
 function render(){
 const ae=document.activeElement;const fid=ae&&ae.id;let sel=null;try{sel=ae?ae.selectionStart:null;}catch(e){}

@@ -1,7 +1,6 @@
 /* VEROQUEST PWA · Service Worker */
-const CACHE_NAME = 'veroquest-v3-r8';
+const CACHE_NAME = 'veroquest-v3-r9';
 const OFFLINE_URL = './';
-
 const PRECACHE = [
   './',
   './index.html',
@@ -9,10 +8,8 @@ const PRECACHE = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
-  'https://cdn.jsdelivr.net/npm/morphdom@2.7.4/dist/morphdom-umd.min.js',
+  'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js'
 ];
-
 let IS_UPDATE = false;
 self.addEventListener('install', (event) => {
   IS_UPDATE = !!self.registration.active;
@@ -23,7 +20,6 @@ self.addEventListener('install', (event) => {
       .catch(() => self.skipWaiting())
   );
 });
-
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -36,10 +32,8 @@ self.addEventListener('activate', (event) => {
     })
   );
 });
-
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
@@ -52,7 +46,6 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith(
       caches.match(event.request).then((cached) => {
@@ -66,7 +59,6 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -84,9 +76,6 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
-
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });

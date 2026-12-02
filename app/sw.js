@@ -1,81 +1,71 @@
-/* VEROQUEST PWA · Service Worker */
-const CACHE_NAME = 'veroquest-v3-r9';
+const CACHE_NAME = 'veroquest-v4-r1';
 const OFFLINE_URL = './';
 const PRECACHE = [
   './',
   './index.html',
-  './ny-pro.js',
   './manifest.json',
   './icons/icon-192.png',
-  './icons/icon-512.png',
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js'
+  './icons/icon-512.png'
 ];
 let IS_UPDATE = false;
+
 self.addEventListener('install', (event) => {
   IS_UPDATE = !!self.registration.active;
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE))
+      .then((cache) => Promise.all(PRECACHE.map((u) => cache.add(u).catch(() => null))))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting())
   );
 });
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim()).then(() => {
-      if (!IS_UPDATE) return;
-      return self.clients.matchAll().then((cs) => {
-        cs.forEach((c) => c.postMessage({ type: 'SW_UPDATED', cache: CACHE_NAME }));
-      });
-    })
-  );
-});
-self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((resp) => {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return resp;
-        })
-        .catch(() => caches.match(OFFLINE_URL))
-    );
-    return;
-  }
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        if (cached) return cached;
-        return fetch(event.request).then((resp) => {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return resp;
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+      .then(() => {
+        if (!IS_UPDATE) return;
+        return self.clients.matchAll().then((cs) => {
+          cs.forEach((c) => c.postMessage({ type: 'SW_UPDATED', cache: CACHE_NAME }));
         });
       })
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).then((resp) => {
+        const copy = resp.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+        return resp;
+      }).catch(() => caches.match(req).then((r) => r || caches.match(OFFLINE_URL)))
     );
     return;
   }
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(req).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((resp) => {
-        if (resp.ok && url.origin === location.origin) {
+      return fetch(req).then((resp) => {
+        if (resp && resp.ok && (url.origin === location.origin || url.hostname.endsWith('gstatic.com') || url.hostname.endsWith('googleapis.com'))) {
           const copy = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
         }
         return resp;
       }).catch(() => {
-        if (event.request.destination === 'image') {
-          return caches.match('./icons/icon-192.png');
-        }
+        if (req.destination === 'image') return caches.match('./icons/icon-192.png');
+        return new Response('', { status: 504 });
       });
     })
   );
 });
+
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });

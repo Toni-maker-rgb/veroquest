@@ -300,6 +300,41 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Veroquest",
+  "alternateName": "Veroquest — честная RPG жизни",
+  "applicationCategory": "LifestyleApplication",
+  "applicationSubCategory": "Habit tracker",
+  "operatingSystem": "Web, Android, iOS (PWA)",
+  "url": "https://veroquest.ru/",
+  "description": "Offline-first трекер привычек и целей с индексом активов: пропущенный день честно роняет график. Данные только на устройстве.",
+  "inLanguage": ["ru", "en"],
+  "isAccessibleForFree": true,
+  "softwareVersion": "4.0",
+  "offers": [
+    { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "RUB" },
+    { "@type": "Offer", "name": "Pro — ранняя цена", "price": "490", "priceCurrency": "RUB", "validThrough": "2026-12-24" }
+  ],
+  "featureList": ["Индекс активов", "Серии и заморозки", "Цели и привычки", "Календарь с заметками и фотоотчётами", "Офлайн-режим", "Синхронизация устройств кодом", "PIN-защита"],
+  "screenshot": "https://veroquest.ru/assets/og-image.png",
+  "author": { "@type": "Organization", "name": "Veroquest Project" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Это правда бесплатно? В чём подвох?", "acceptedAnswer": { "@type": "Answer", "text": "Подвоха нет. Ядро Veroquest бесплатно навсегда. Проект живёт с разовых Pro-лицензий и паков квестов, а не с подписок, рекламы или продажи данных. Все данные только на устройстве." } },
+    { "@type": "Question", "name": "Что входит в Pro и сколько стоит?", "acceptedAnswer": { "@type": "Answer", "text": "Pro добавляет CSV-экспорт, годовой отчёт-карточку и OLED-тему. Цена: 490 ₽ до 24 декабря, 990 ₽ с 25 по 31 декабря, 1490 ₽ с 1 января. Разовая покупка, активация офлайн." } },
+    { "@type": "Question", "name": "Где хранятся мои данные?", "acceptedAnswer": { "@type": "Answer", "text": "Только на вашем устройстве: localStorage и IndexedDB. Никаких серверов, облака и аналитик. Экспорт в JSON и перенос через код синхронизации." } },
+    { "@type": "Question", "name": "Можно ли использовать офлайн?", "acceptedAnswer": { "@type": "Answer", "text": "Да, полностью. После первой загрузки приложение работает без интернета как установленное PWA и обновляется само." } }
+  ]
+}
+</script>
 </head>
 <body>
 
@@ -533,6 +568,74 @@ body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
   </div>
 </section>
 
+<!-- LIVE DEMO -->
+<section class="section" id="demo" style="padding-top:0">
+  <div class="container">
+    <div class="reveal" style="text-align:center">
+      <span class="eyebrow">Живое демо · без установки</span>
+      <h2 class="section-title">Почувствуй <span class="grad">зеркало</span> за 10 секунд</h2>
+      <p class="section-sub">Это настоящий механизм индекса Veroquest. Выполни задание — актив растёт. Пропусти день — падает на 6%. Никакой магии, только твои действия.</p>
+    </div>
+    <div class="reveal" style="max-width:640px;margin:48px auto 0;background:linear-gradient(165deg,rgba(27,34,68,.6),rgba(16,20,42,.9));border:1px solid rgba(45,212,160,.35);border-radius:22px;padding:24px">
+      <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px">
+        <div style="font-size:10px;font-weight:900;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;width:100%">Индекс себя · демо</div>
+        <div id="demo-val" style="font-family:var(--mono);font-weight:700;font-size:40px;color:#fff;text-shadow:0 0 24px rgba(45,212,160,.35)">1 000</div>
+        <div id="demo-delta" style="font-family:var(--mono);font-weight:700;font-size:14px;color:var(--grn)"></div>
+        <div id="demo-day" style="margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim)">день 1</div>
+      </div>
+      <canvas id="demo-chart" style="width:100%;height:140px;display:block"></canvas>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <button id="demo-do" class="btn btn-primary" style="flex:1">✓ Выполнил задание</button>
+        <button id="demo-skip" class="btn btn-ghost" style="flex:1">⏭ Пропустил день</button>
+        <button id="demo-reset" class="btn btn-ghost" title="Начать заново">↺</button>
+      </div>
+      <div id="demo-log" style="margin-top:12px;font-size:12px;color:var(--mut);min-height:18px">Нажми кнопку — и увидишь, почему этот график нельзя обмануть.</div>
+      <div style="margin-top:16px;text-align:center"><a href="app/" class="btn btn-gold">▶ Продолжить в полном приложении — бесплатно</a></div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+var vals=[1000],day=1;
+var cv=document.getElementById('demo-chart');if(!cv)return;
+function draw(){
+var w=cv.clientWidth||600,h=140,dpr=Math.min(2,devicePixelRatio||1);
+cv.width=w*dpr;cv.height=h*dpr;var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),rg=(mx-mn)||100;
+var n=Math.max(vals.length,2);
+var px=function(i){return 6+i/(n-1)*(w-12);},py=function(v){return h-10-(v-mn)/rg*(h-24);};
+x.beginPath();vals.forEach(function(v,i){i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v));});
+x.lineTo(px(vals.length-1),h);x.lineTo(px(0),h);x.closePath();
+var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(45,212,160,.28)');g.addColorStop(1,'rgba(45,212,160,0)');x.fillStyle=g;x.fill();
+x.lineWidth=2.5;x.lineCap='round';x.lineJoin='round';
+for(var i=1;i<vals.length;i++){x.beginPath();x.moveTo(px(i-1),py(vals[i-1]));x.lineTo(px(i),py(vals[i]));x.strokeStyle=vals[i]<vals[i-1]?'#ff4d6d':'#2dd4a0';x.stroke();}
+var li=vals.length-1;x.beginPath();x.arc(px(li),py(vals[li]),4,0,6.283);x.fillStyle=li>0&&vals[li]<vals[li-1]?'#ff4d6d':'#2dd4a0';x.fill();
+}
+function fmtN(n){return Math.round(n).toLocaleString('ru-RU');}
+function upd(msg,down){
+document.getElementById('demo-val').textContent=fmtN(vals[vals.length-1]);
+var d=vals.length>1?vals[vals.length-1]-vals[vals.length-2]:0;
+var de=document.getElementById('demo-delta');
+de.textContent=(d>=0?'▲ +':'▼ ')+fmtN(d);de.style.color=d>=0?'var(--grn)':'var(--red)';
+document.getElementById('demo-day').textContent='день '+day;
+var log=document.getElementById('demo-log');log.textContent=msg;log.style.color=down?'var(--red)':'var(--mut)';
+draw();
+}
+document.getElementById('demo-do').addEventListener('click',function(){
+var gain=12+Math.floor(Math.random()*20);vals.push(vals[vals.length-1]+gain);day++;
+if(vals.length>30)vals.shift();
+upd('📈 Задание выполнено: +'+gain+' пунктов. Честный рост.');
+});
+document.getElementById('demo-skip').addEventListener('click',function(){
+var loss=Math.max(1,Math.round(vals[vals.length-1]*0.06));vals.push(Math.max(100,vals[vals.length-1]-loss));day++;
+if(vals.length>30)vals.shift();
+upd('📉 Пропущенный день: −6% (−'+fmtN(loss)+'). График не врёт.',true);
+});
+document.getElementById('demo-reset').addEventListener('click',function(){vals=[1000];day=1;upd('Чистый лист. Всё начинается с первого действия.');});
+window.addEventListener('resize',draw);
+draw();
+})();
+</script>
 <!-- PRO -->
 <section class="section" id="pro" style="padding-top:0">
   <div class="container">

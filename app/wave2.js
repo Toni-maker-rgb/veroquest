@@ -1,9 +1,11 @@
-/* VEROQUEST · WAVE 2 v3 · лицензии VQPRO2 (ECDSA) + VQPRO1 (legacy), Badging, Share Target */
+/* VEROQUEST · WAVE 2 v4 · лицензии VQPRO2 (ECDSA) + VQPRO1 (legacy) · файл-активация · Badging · Share Target */
 (function(){
 'use strict';
-if(window.__VQ_W2__)return;window.__VQ_W2__=true;
+if(window.__VQ_W2__)return;
+window.__VQ_W2__=true;window.__VQ_W2_VER__=4;
 
-var PRO_PUB_JWK={kty:'EC',crv:'P-256',x:'cHJoczWD3CdZpQdLQ587tToq4PAoiNl6tUJlSb50aFY',y:'5qcWChL3qk1w1XmTcaNs1KSoEghOT1uhtJQz6HIcU3Y'};
+var PUB=null;
+fetch('pro-pub.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.x&&j.y)PUB=j;}).catch(function(){});
 
 function L(ru,en){try{return (typeof tx==='function')?tx(ru,en):((typeof state!=='undefined'&&state.lang==='en')?en:ru);}catch(e){return ru;}}
 function say(m,ty){try{toast(m,ty||'error');}catch(e){console.warn('[VQ]',m);}}
@@ -18,11 +20,11 @@ function b64uBytes(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.le
 async function verifyV2(code){
 var m=code.match(/^VQPRO2\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);
 if(!m)throw new Error(L('формат VQPRO2 нарушен — код обрезан','VQPRO2 format broken — code truncated'));
-if(PRO_PUB_JWK.x==='REPLACE_X'||PRO_PUB_JWK.y==='REPLACE_Y')throw new Error(L('в wave2.js не подставлены x/y публичного ключа','public key x/y not set in wave2.js'));
+if(!PUB)throw new Error(L('публичный ключ не загружен (app/pro-pub.json)','public key not loaded (app/pro-pub.json)'));
 if(!window.crypto||!crypto.subtle)throw new Error(L('криптография недоступна в этом браузере','crypto unavailable'));
-var key=await crypto.subtle.importKey('jwk',PRO_PUB_JWK,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+var key=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
 var ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b64uBytes(m[2]),b64uBytes(m[1]));
-if(!ok)throw new Error(L('подпись ECDSA не совпала — код от другой пары ключей','ECDSA signature mismatch'));
+if(!ok)throw new Error(L('подпись ECDSA не совпала','ECDSA signature mismatch'));
 var p=JSON.parse(new TextDecoder().decode(b64uBytes(m[1])));
 if(!p||!p.id||!p.sku)throw new Error(L('пустой payload','empty payload'));
 return p;}
@@ -53,7 +55,9 @@ apply(p);
 }catch(e){say(L('Лицензия отклонена: ','License rejected: ')+(e&&e.message||'error'));}
 }
 window.activatePro=handle;
+window.VQ_activateLicense=handle;
 
+/* перехват клика «Активировать» в capture-фазе — ядро не успевает ответить «повреждён» */
 document.addEventListener('click',function(e){
 var el=e.target.closest&&e.target.closest('[data-a="pro-activate"],[data-action="pro-activate"]');
 if(!el)return;
@@ -62,6 +66,7 @@ var ta=document.getElementById('pro-code');
 handle(ta?ta.value:'');
 },true);
 
+/* кнопка «Загрузить файл лицензии» появляется сразу при открытии модалки */
 function enhance(){
 var ta=document.getElementById('pro-code');
 if(!ta||ta.dataset.vqFile)return;
@@ -71,7 +76,7 @@ btn.type='button';btn.className='btn ghost full';btn.style.marginTop='8px';
 btn.textContent='📄 '+L('Загрузить файл лицензии (без копирования)','Load license file (no copying)');
 var inp=document.createElement('input');
 inp.type='file';inp.accept='.txt,.vqlic,text/plain';inp.hidden=true;
-btn.addEventListener('click',function(){inp.click();});
+btn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();inp.click();});
 inp.addEventListener('change',function(){
 var f=inp.files&&inp.files[0];if(!f)return;
 var rd=new FileReader();
@@ -80,8 +85,13 @@ rd.readAsText(f);inp.value='';});
 ta.parentNode.insertBefore(btn,ta.nextSibling);
 ta.parentNode.insertBefore(inp,btn.nextSibling);
 }
-setInterval(enhance,500);
+var pend=false;
+function sched(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;enhance();});}
+try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});}catch(e){}
+setInterval(enhance,400);
+enhance();
 
+/* Badging API */
 function badge(){try{
 if(!('setAppBadge' in navigator))return;
 var n=Object.keys(state.active||{}).length+(state.goals||[]).filter(function(g){return g.status==='active'&&g.deadline<dayNow();}).length;
@@ -89,6 +99,7 @@ if(n>0)navigator.setAppBadge(n);else navigator.clearAppBadge();
 }catch(e){}}
 setInterval(badge,5000);badge();
 
+/* Share Target */
 try{
 var q=new URLSearchParams(location.search);
 var shared=parseInt(q.get('shared'),10);

@@ -20,7 +20,7 @@ function checkModuleCode(code, name) {
   else fail(name, (r.stderr || 'parse error').trim().split('\n').slice(-2).join(' | '));
 }
 
-/* 1. Инлайн-скрипты в HTML — проверяем ПО ТИПУ */
+/* 1. Инлайн-скрипты в HTML — по типу содержимого */
 for (const f of ['index.html', 'app/index.html']) {
   if (!fs.existsSync(f)) continue;
   const html = fs.readFileSync(f, 'utf8');
@@ -47,28 +47,52 @@ for (const f of ['index.html', 'app/index.html']) {
   }
 }
 
-/* 2. Классические JS-файлы */
-for (const f of ['app/sw.js', 'app/ny-pro.js']) {
+/* 2. Классические JS-файлы приложения */
+for (const f of ['app/sw.js', 'app/ny-pro.js', 'app/wave2.js']) {
   if (!fs.existsSync(f)) continue;
   try { new vm.Script(fs.readFileSync(f, 'utf8'), { filename: f }); ok(f); }
   catch (e) { fail(f, e.message); }
 }
 
-/* 3. ES-модули .mjs — node --check понимает import/export */
-for (const f of ['tools/check-syntax.mjs', 'tools/test-core.mjs', 'tools/gen-license.mjs']) {
-  if (!fs.existsSync(f)) continue;
-  const r = spawnSync(process.execPath, ['--check', f], { encoding: 'utf8' });
-  if (r.status === 0) ok(f + ' (module)');
-  else fail(f, (r.stderr || 'parse error').trim().split('\n').slice(-2).join(' | '));
+/* 3. Все ES-модули в tools/ */
+if (fs.existsSync('tools')) {
+  for (const f of fs.readdirSync('tools').filter(x => x.endsWith('.mjs'))) {
+    const p = 'tools/' + f;
+    const r = spawnSync(process.execPath, ['--check', p], { encoding: 'utf8' });
+    if (r.status === 0) ok(p + ' (module)');
+    else fail(p, (r.stderr || 'parse error').trim().split('\n').slice(-2).join(' | '));
+  }
 }
 
-/* 4. Манифест PWA — JSON + обязательные ключи */
+/* 4. Манифест PWA */
 if (fs.existsSync('app/manifest.json')) {
   try {
     const j = JSON.parse(fs.readFileSync('app/manifest.json', 'utf8'));
     if (!j.name || !j.start_url || !Array.isArray(j.icons)) throw new Error('нет ключей name / start_url / icons');
     ok('app/manifest.json');
   } catch (e) { fail('app/manifest.json', e.message); }
+}
+
+/* 5. Публичный ключ лицензий */
+if (fs.existsSync('app/pro-pub.json')) {
+  try {
+    const k = JSON.parse(fs.readFileSync('app/pro-pub.json', 'utf8'));
+    if (k.kty !== 'EC' || k.crv !== 'P-256' || !k.x || !k.y) throw new Error('ожидается EC P-256 с полями x/y');
+    if (String(k.x).includes('REPLACE')) throw new Error('плейсхолдер вместо ключа');
+    ok('app/pro-pub.json');
+  } catch (e) { fail('app/pro-pub.json', e.message); }
+} else {
+  fail('app/pro-pub.json', 'файл отсутствует — запусти node tools/gen-license.mjs');
+}
+
+/* 6. Сторож секретов: приватное не должно отслеживаться git */
+const tracked = spawnSync('git', ['ls-files'], { encoding: 'utf8' });
+if (tracked.status === 0) {
+  const files = tracked.stdout.split(/\r?\n/);
+  for (const s of ['tools/pro-key.json', 'tools/last-license.txt', 'tools/licenses.csv']) {
+    if (files.includes(s)) fail(s, 'СЕКРЕТ в git! Выполни: git rm --cached ' + s);
+  }
+  if (!bad) ok('секреты не отслеживаются git');
 }
 
 if (bad) { console.error('\nSyntax errors: ' + bad); process.exit(1); }

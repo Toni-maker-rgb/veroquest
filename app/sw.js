@@ -1,7 +1,7 @@
-const CACHE_NAME = 'veroquest-v4-r5';
+const CACHE_NAME = 'veroquest-v4-r6';
 const OFFLINE_URL = './';
 const PRECACHE = [
-  './', './index.html', './wave2.js', './manifest.json',
+  './', './index.html', './wave2.js', './pro-pub.json', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable.png', './icons/apple-touch-icon.png'
 ];
@@ -73,6 +73,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (req.method !== 'GET') return;
+
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).then((resp) => {
@@ -83,6 +84,21 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+
+  const isCode = url.origin === location.origin && (url.pathname.endsWith('.js') || url.pathname.endsWith('.json'));
+  if (isCode) {
+    event.respondWith(
+      fetch(req).then((resp) => {
+        if (resp && resp.ok) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return resp;
+      }).catch(() => caches.match(req).then((r) => r || new Response('', { status: 504 })))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

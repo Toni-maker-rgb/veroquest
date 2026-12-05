@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /app/
-Disallow: /tools/
 
-Sitemap: https://toni-maker-rgb.github.io/veroquest/sitemap.xml
+Sitemap: https://veroquest.ru/sitemap.xml

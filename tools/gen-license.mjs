@@ -11,7 +11,7 @@ if (fs.existsSync(KEYFILE)) {
   fs.writeFileSync(KEYFILE, JSON.stringify(keys, null, 1));
   console.log('\n=== ВСТАВЬ ЭТИ x/y В app/wave2.js (PRO_PUB_JWK) ===');
   console.log(JSON.stringify({ kty: keys.pub.kty, crv: keys.pub.crv, x: keys.pub.x, y: keys.pub.y }));
-  console.log('=== ПРИВАТНЫЙ КЛЮЧ В tools/pro-key.json — НЕ КОММИТЬ ===\n');
+  console.log('=== ПРИВАТНЫЙ КЛЮЧ tools/pro-key.json — НЕ КОММИТЬ ===\n');
 }
 const sku = process.argv[2] || 'pro';
 const name = process.argv[3] || '';
@@ -21,8 +21,12 @@ const sig = crypto.sign('sha256', Buffer.from(body, 'utf8'), crypto.createPrivat
 const code = 'VQPRO2.' + body + '.' + sig;
 
 if (!fs.existsSync('tools')) fs.mkdirSync('tools');
+fs.writeFileSync('tools/last-license.txt', code, 'utf8');
 const log = 'tools/licenses.csv';
 if (!fs.existsSync(log)) fs.writeFileSync(log, 'issued,id,sku,name,code\n');
 fs.appendFileSync(log, `${new Date().toISOString()},${payload.id},${sku},"${name}",${code}\n`);
-console.log('SKU:     ' + sku + (name ? ' · ' + name : ''));
-console.log('LICENSE: ' + code + '\n');
+
+console.log('SKU:      ' + sku + (name ? ' · ' + name : ''));
+console.log('Длина:    ' + code.length + ' символов');
+console.log('Файл:     tools/last-license.txt  ← открой и скопируй ЦЕЛИКОМ (Ctrl+A, Ctrl+C)');
+console.log('Не копируй из терминала: длинная строка переносится и ломается.\n');

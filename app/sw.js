@@ -1,11 +1,9 @@
-const CACHE_NAME = 'veroquest-v4-r2';
+const CACHE_NAME = 'veroquest-v4-r4';
 const OFFLINE_URL = './';
 const PRECACHE = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './', './index.html', './wave2.js', './manifest.json',
+  './icons/icon-192.png', './icons/icon-512.png',
+  './icons/icon-maskable.png', './icons/apple-touch-icon.png'
 ];
 let IS_UPDATE = false;
 
@@ -33,11 +31,48 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function openMedia() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('veroquest-media', 1);
+    r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('ph')) db.createObjectStore('ph', { keyPath: 'id' }); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function dayStrLocal() {
+  const d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  const x = new Date(d * 86400000);
+  return x.getUTCFullYear() + '-' + String(x.getUTCMonth() + 1).padStart(2, '0') + '-' + String(x.getUTCDate()).padStart(2, '0');
+}
+async function handleSharePhoto(req) {
+  let n = 0;
+  try {
+    const fd = await req.formData();
+    const files = fd.getAll('photos');
+    const db = await openMedia();
+    const day = dayStrLocal();
+    for (const f of files) {
+      if (!f || typeof f === 'string' || !f.type || f.type.indexOf('image/') !== 0 || f.size > 15 * 1024 * 1024) continue;
+      await new Promise((res, rej) => {
+        const t = db.transaction('ph', 'readwrite');
+        t.objectStore('ph').put({ id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), day, ts: Date.now(), w: 0, h: 0, size: f.size, cap: 'share', blob: f });
+        t.oncomplete = res; t.onerror = () => rej(t.error);
+      });
+      n++;
+    }
+    db.close();
+  } catch (e) {}
+  return Response.redirect('./?shared=' + n, 303);
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
-
+  if (req.method === 'POST' && url.searchParams.get('share') === 'photo') {
+    event.respondWith(handleSharePhoto(req));
+    return;
+  }
+  if (req.method !== 'GET') return;
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).then((resp) => {
@@ -48,7 +83,6 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

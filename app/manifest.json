@@ -1,7 +1,7 @@
 {
   "name": "Veroquest — честная RPG жизни",
   "short_name": "Veroquest",
-  "description": "Прокачай не персонажа. Прокачай себя. Индекс активов, серии, цели и фотоотчёты — офлайн, данные только на устройстве.",
+  "description": "Прокачай не персонажа. Прокачай себя.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -12,12 +12,22 @@
   "categories": ["productivity", "lifestyle", "health"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
   ],
   "shortcuts": [
     { "name": "Новая цель", "short_name": "Цель", "url": "./?action=goal", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Фокус-сессия", "short_name": "Фокус", "url": "./?action=focus", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Календарь", "url": "./?action=calendar", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Активы", "url": "./?action=assets", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
-  ]
+  ],
+  "share_target": {
+    "action": "./?share=photo",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [{ "name": "photos", "accept": ["image/png", "image/jpeg", "image/webp"] }]
+    }
+  }
 }

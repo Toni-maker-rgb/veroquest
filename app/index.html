@@ -1667,7 +1667,7 @@ var s=list.querySelector('.ci.sel');if(s)s.scrollIntoView({block:'nearest'});
 function openK(){
 if(!dlg){
 dlg=document.createElement('dialog');dlg.id='cmdk';
-dlg.innerHTML='<input class="cq" placeholder="'+tx('Команда или поиск…','Command or search…')+'" autocomplete="off"><div class="cl"></div><div class="ch"><span>↑↓ '+tx('выбор','select')+'</span><span>Enter '+tx('запуск','run')+'</span><span>Esc '+tx('закрыть','close')+'</span></div>';
+dlg.innerHTML='<input class="cq" id="cmdk-q" name="command-query" aria-label="'+tx('Команда или поиск','Command or search')+'" placeholder="'+tx('Команда или поиск…','Command or search…')+'" autocomplete="off"><div class="cl"></div><div class="ch"><span>↑↓ '+tx('выбор','select')+'</span><span>Enter '+tx('запуск','run')+'</span><span>Esc '+tx('закрыть','close')+'</span></div>';
 document.body.appendChild(dlg);
 q=dlg.querySelector('.cq');list=dlg.querySelector('.cl');
 q.addEventListener('input',paint);

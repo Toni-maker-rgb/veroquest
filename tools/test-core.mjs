@@ -134,7 +134,29 @@ if (HAS('migrateV1')) test('migrateV1: старое сохранение пер�
   assert.equal(r.legacy, 4);
   assert.equal(r.notes, 1);
 });
-
+await (async () => {
+  if (fs.existsSync('tools/pro-key.json') && fs.existsSync('app/pro-pub.json')) {
+    try {
+      const nodeCrypto = await import('node:crypto');
+      const keys = JSON.parse(fs.readFileSync('tools/pro-key.json', 'utf8'));
+      const pub = JSON.parse(fs.readFileSync('app/pro-pub.json', 'utf8'));
+      const payload = { id: 'Ltest', sku: 'pro', name: '', issued: Date.now() };
+      const body = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+      const sig = nodeCrypto.sign('sha256', Buffer.from(body, 'utf8'), {
+        key: nodeCrypto.createPrivateKey(keys.priv), dsaEncoding: 'ieee-p1363'
+      }).toString('base64url');
+      assert.equal(Buffer.from(sig, 'base64url').length, 64, 'сигнатура P1363 должна быть 64 байта');
+      const pubKey = await nodeCrypto.webcrypto.subtle.importKey('jwk', pub, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      const ok = await nodeCrypto.webcrypto.subtle.verify(
+        { name: 'ECDSA', hash: 'SHA-256' }, pubKey,
+        Buffer.from(sig, 'base64url'), Buffer.from(body, 'utf8'));
+      assert.equal(ok, true, 'WebCrypto должен принять подпись генератора');
+      console.log('  OK  ECDSA: подпись генератора проходит WebCrypto-проверку (P1363)');
+    } catch (e) { failed++; console.error('  FAIL ECDSA-совместимость\n       ' + e.message); }
+  } else {
+    console.log('  —   ECDSA-тест пропущен (нет tools/pro-key.json локально)');
+  }
+})();
 await (async () => {
   if (HAS('makeSyncCode')) {
     try {

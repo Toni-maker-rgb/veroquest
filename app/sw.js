@@ -1,7 +1,9 @@
-const CACHE_NAME = 'veroquest-v4-r8';
+const CACHE_NAME = 'veroquest-v4-r10';
 const OFFLINE_URL = './';
 const PRECACHE = [
   './', './index.html',
+  './sanitize.js',
+  './tombstones.js',
   './pro.js', './wave2.js', './pro-pub.json', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable.png', './icons/apple-touch-icon.png'

@@ -2,6 +2,7 @@ import type { AppState, Envelope, Goal, Habit, SeriesPoint, FeedItem, CategoryId
 import { CATS, SCHEMA } from '../../domain/catalog.ts';
 import { makeEnvelope, verifyEnv } from '../storage/storage.ts';
 import { b64enc, b64dec, subtleCrypto, randomBytes } from '../../security/validation/validation.ts';
+import { sanitizeState, safeAssign } from '../../security/validation/sanitize.ts';
 
 async function pipeBytes(bytes: Uint8Array, stream: ReadableWritablePair<Uint8Array, Uint8Array>): Promise<Uint8Array> {
   const buf = await new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(stream)).arrayBuffer();
@@ -83,7 +84,7 @@ export interface MergeReport { goals: number; notes: number; habits: number; day
 
 export function mergeState(local: AppState, remote: AppState): { merged: AppState; rep: MergeReport } {
   const m = JSON.parse(JSON.stringify(local)) as AppState;
-  const r = remote;
+  const r = sanitizeState(remote) as AppState;
   const rep: MergeReport = { goals: 0, notes: 0, habits: 0, days: 0, xp: 0 };
   const newerR = ((r.meta && r.meta.updatedAt) || 0) > ((local.meta && local.meta.updatedAt) || 0);
 
@@ -185,7 +186,7 @@ export function mergeState(local: AppState, remote: AppState): { merged: AppStat
     if (!l) {
       m.habits.push(JSON.parse(JSON.stringify(h)));
       rep.habits++;
-    } else Object.assign(l.history, h.history || {});
+    } else safeAssign(l.history, h.history || {});
   }
 
   for (const k of Object.keys(r.ach || {})) {
@@ -223,6 +224,22 @@ export function mergeState(local: AppState, remote: AppState): { merged: AppStat
   }
   if (r.meta && r.meta.deviceId) m.meta.devices[r.meta.deviceId] = { name: r.meta.deviceName || 'Device', lastSeen: r.meta.updatedAt || Date.now() };
   if (!m.pro && r.pro) m.pro = JSON.parse(JSON.stringify(r.pro));
+
+  const tomb: Record<string, number> = {};
+  for (const [id, ts] of Object.entries(local.deleted || {})) tomb[id] = Math.max(tomb[id] || 0, ts || 0);
+  for (const [id, ts] of Object.entries(r.deleted || {})) tomb[id] = Math.max(tomb[id] || 0, ts || 0);
+  for (const g of m.goals) if (tomb[g.id] && (g.updatedAt || 0) > tomb[g.id]) delete tomb[g.id];
+  for (const h of m.habits) if (tomb[h.id] && (h.updatedAt || 0) > tomb[h.id]) delete tomb[h.id];
+  m.goals = m.goals.filter((g) => !tomb[g.id] || (g.updatedAt || 0) > tomb[g.id]);
+  m.habits = m.habits.filter((h) => !tomb[h.id] || (h.updatedAt || 0) > tomb[h.id]);
+  for (const k of Object.keys(m.days)) {
+    const day = m.days[k];
+    if (day.notes) day.notes = day.notes.filter((n) => !tomb[n.id] || (n.ts || 0) > tomb[n.id]);
+  }
+  const tkeys = Object.keys(tomb);
+  for (const k of tkeys.slice(5000)) delete tomb[k];
+  m.deleted = tomb;
+
   m.meta.lastSync = Date.now();
   m.v = SCHEMA;
   return { merged: m, rep };

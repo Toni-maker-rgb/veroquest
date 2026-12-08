@@ -8,7 +8,7 @@ import { sound, showUndo } from '../../ui/components/feedback.ts';
 export function addHabit(emoji: string, name: string): Habit | null {
   const clean = name.trim();
   if (!clean) return null;
-  const h: Habit = { id: uid(), emoji: emoji.trim() || '🎯', name: clean, history: {} };
+  const h: Habit = { id: uid(), emoji: emoji.trim() || '🎯', name: clean, history: {}, updatedAt: Date.now() };
   S().habits.push(h);
   commit();
   sound('task');
@@ -23,6 +23,7 @@ export function toggleHabit(id: string, dayKey: string): void {
     h.history[dayKey] = true;
     sound('coin');
   }
+  h.updatedAt = Date.now();
   commit();
 }
 
@@ -31,11 +32,14 @@ export function removeHabit(id: string): void {
   const i = s.habits.findIndex((h) => h.id === id);
   if (i < 0) return;
   const rm = s.habits.splice(i, 1)[0];
+  s.deleted[rm.id] = Date.now();
   commit();
   sound('tap');
   showUndo(L('Привычка удалена', 'Habit deleted'), () => {
     const cur = S();
+    rm.updatedAt = Date.now();
     cur.habits.splice(Math.min(i, cur.habits.length), 0, rm);
+    delete cur.deleted[rm.id];
     commit();
   });
 }

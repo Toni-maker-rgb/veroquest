@@ -225,11 +225,13 @@ export function deleteNote(d: number, id: string): void {
   const i = day.notes.findIndex((x) => x.id === id);
   if (i < 0) return;
   const removed = day.notes.splice(i, 1)[0];
+  S().deleted[removed.id] = Date.now();
   commit();
   sound('tap');
   showUndo(L('Заметка удалена', 'Note deleted'), () => {
     const cur = ensureDay(d);
     cur.notes.splice(Math.min(i, cur.notes.length), 0, removed);
+    delete S().deleted[removed.id];
     commit();
   });
 }

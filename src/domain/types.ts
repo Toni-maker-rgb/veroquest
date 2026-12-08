@@ -68,7 +68,7 @@ export interface Goal {
   updatedAt: number;
 }
 
-export interface Habit { id: string; emoji: string; name: string; history: Record<string, boolean> }
+export interface Habit { id: string; emoji: string; name: string; history: Record<string, boolean>; updatedAt?: number }
 export interface StreakState { n: number; best: number; lastDay: number }
 
 export interface Counters {
@@ -148,7 +148,8 @@ export interface AppState {
   meta: Meta;
   security: SecurityState;
   reminder: Reminder;
-  mirrorDismissedDay: number;
+    mirrorDismissedDay: number;
+  deleted: Record<string, number>;
   lastLogin: number;
   loginStreak: number;
   created: number;

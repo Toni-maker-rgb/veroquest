@@ -156,10 +156,12 @@ export function removeGoal(id: string): void {
   const i = s.goals.findIndex((g) => g.id === id);
   if (i < 0) return;
   const rm = s.goals.splice(i, 1)[0];
+  s.deleted[rm.id] = Date.now();
   commit();
   sound('tap');
   showUndo(L('Цель удалена', 'Goal deleted'), () => {
     S().goals.splice(Math.min(i, S().goals.length), 0, rm);
+    delete S().deleted[rm.id];
     commit();
   });
 }
@@ -185,11 +187,16 @@ export function bulkRemove(ids: string[]): void {
     if (ids.includes(g.id)) removed.push({ i, g });
   });
   s.goals = s.goals.filter((g) => !ids.includes(g.id));
+  const now = Date.now();
+  for (const r of removed) s.deleted[r.g.id] = now;
   commit();
   sound('tap');
   showUndo(L('Удалено целей: ', 'Goals deleted: ') + removed.length, () => {
     const cur = S();
-    for (const r of removed) cur.goals.splice(Math.min(r.i, cur.goals.length), 0, r.g);
+    for (const r of removed) {
+      cur.goals.splice(Math.min(r.i, cur.goals.length), 0, r.g);
+      delete cur.deleted[r.g.id];
+    }
     commit();
   });
 }

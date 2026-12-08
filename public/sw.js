@@ -1,5 +1,5 @@
 /* VEROQUEST PWA · Service Worker */
-const CACHE_NAME = 'veroquest-v4-c17c170f';
+const CACHE_NAME = 'veroquest-v4-43ffc61a';
 const OFFLINE_URL = './';
 const PRECACHE = [
   './',

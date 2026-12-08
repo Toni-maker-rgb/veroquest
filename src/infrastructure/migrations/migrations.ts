@@ -3,6 +3,7 @@ import { CATS, SCHEMA } from '../../domain/catalog.ts';
 import { dayNow, parseDate } from '../../domain/time.ts';
 import { uid } from '../../security/validation/validation.ts';
 import { xpReq } from '../../domain/progression/progression.ts';
+import { sanitizeState, stripDangerous } from '../../security/validation/sanitize.ts';
 
 export function freshState(deviceName: string): AppState {
   const s: AppState = {
@@ -40,7 +41,8 @@ export function freshState(deviceName: string): AppState {
     meta: { deviceId: uid(), deviceName, updatedAt: 0, appVersion: '4.0.0', lastSync: 0, devices: {} },
     security: { tampered: false, pinEver: false, incidents: [] },
     reminder: { time: '19:00', lastDay: 0 },
-    mirrorDismissedDay: 0,
+        mirrorDismissedDay: 0,
+    deleted: {},
     lastLogin: 0,
     loginStreak: 0,
     created: dayNow()
@@ -52,6 +54,7 @@ export function freshState(deviceName: string): AppState {
 }
 
 export function hydrate(saved: Partial<AppState>, deviceName: string): AppState {
+  saved = sanitizeState(saved);
   const f = freshState(deviceName);
   for (const k of Object.keys(f) as Array<keyof AppState>) {
     const v = saved[k];
@@ -77,6 +80,7 @@ export function hydrate(saved: Partial<AppState>, deviceName: string): AppState 
   if (!Array.isArray(f.goals)) f.goals = [];
   if (!Array.isArray(f.habits)) f.habits = [];
   if (!f.days) f.days = {};
+  if (!f.deleted || typeof f.deleted !== 'object' || Array.isArray(f.deleted)) f.deleted = {};
   if (!Array.isArray(f.asset.series)) f.asset.series = [];
   if (!Array.isArray(f.asset.feed)) f.asset.feed = [];
   if (!f.meta.deviceId) f.meta.deviceId = uid();
@@ -110,6 +114,7 @@ interface V1Shape {
 }
 
 export function migrateV1(p: V1Shape, deviceName: string): AppState {
+  p = stripDangerous(p);
   const s = freshState(deviceName);
   s.lang = p.lang === 'en' ? 'en' : 'ru';
   s.name = p.playerName || s.name;

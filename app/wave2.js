@@ -3,7 +3,7 @@
 'use strict';
 if(window.__VQ_W2__)return;
 window.__VQ_W2__=true;window.__VQ_W2_VER__=4;
-var PRO_PUB_JWK={kty:'EC',crv:'P-256',x:'TNn7n9fA9t7Kja_UDFSye_0WAT0IRobFD55QFMw85ss',y:'cPPA2-2DzVGPBYrdWWFkwka1VO2vVFLyT0Sbh8CgioQ'};
+
 var PUB=null;
 fetch('pro-pub.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.x&&j.y)PUB=j;}).catch(function(){});
 

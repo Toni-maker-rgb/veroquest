@@ -1,10 +1,29 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<title>Veroquest — приложение · честная RPG жизни</title>
+<meta name="description" content="Индекс себя, серии, цели, привычки, календарь и фотоотчёты. Работает офлайн, данные только на устройстве.">
+
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://veroquest.ru/app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Veroquest">
+<meta property="og:url" content="https://veroquest.ru/app/">
+<meta property="og:title" content="Veroquest — приложение · честная RPG жизни">
+<meta property="og:description" content="Индекс себя, серии, цели, привычки, календарь и фотоотчёты. Работает офлайн, данные только на устройстве.">
+<meta property="og:image" content="https://veroquest.ru/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Veroquest — индекс себя, серии и честный график действий">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Veroquest — приложение · честная RPG жизни">
+<meta name="twitter:description" content="Индекс себя, серии, цели, привычки, календарь и фотоотчёты. Работает офлайн, данные только на устройстве.">
+<meta name="twitter:image" content="https://veroquest.ru/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Veroquest","alternateName":"Veroquest — честная RPG жизни","applicationCategory":"LifestyleApplication","applicationSubCategory":"Habit tracker","operatingSystem":"Web, Android, iOS (PWA)","url":"https://veroquest.ru/","description":"Offline-first трекер привычек и целей с индексом активов: пропущенный день честно роняет график. Данные только на устройстве.","inLanguage":["ru","en"],"isAccessibleForFree":true,"softwareVersion":"4.0","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"RUB"},{"@type":"Offer","name":"Pro — ранняя цена","price":"490","priceCurrency":"RUB","validThrough":"2026-12-24"}],"featureList":["Индекс активов","Серии и заморозки","Цели и привычки","Календарь с заметками и фотоотчётами","Офлайн-режим","Синхронизация устройств кодом","PIN-защита"],"screenshot":"https://veroquest.ru/assets/og-image.png","author":{"@type":"Organization","name":"Veroquest Project"}}</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Veroquest — Новый год. Новый человек.</title>
-<meta name="description" content="Честная RPG жизни: индекс себя, серии, цели, привычки, календарь и фотоотчёты. Офлайн, данные только на устройстве.">
 <meta name="theme-color" content="#05060c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 29 12 16 30 3 12Z' fill='%235b6cff'/%3E%3Cpath d='M6 15h6l2-5 4 9 2-4h6' stroke='%23ffb020' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -1592,136 +1611,6 @@ window.addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout((
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{localStorage.setItem(SAVE,JSON.stringify(state));}catch(e){}}else heartbeat();});
 boot();
 </script>
-<script>
-/* ===== VEROQUEST PRO POLISH v1 · additive layer · ядро не изменяется ===== */
-(function(){
-'use strict';
-if(window.__VQ_POLISH__)return;window.__VQ_POLISH__=true;
-if(typeof render!=='function'||typeof ui==='undefined')return;
-
-var st=document.createElement('style');
-st.textContent='::view-transition-old(root){animation:vqOut .16s ease both}::view-transition-new(root){animation:none}@keyframes vqOut{to{opacity:0}}'+
-'#cmdk{position:fixed;inset:0;margin:12vh auto auto;width:min(560px,calc(100% - 32px));max-height:72vh;background:linear-gradient(180deg,#171d3d,#0d1124);border:1px solid var(--line2);border-radius:18px;padding:0;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.7);overflow:hidden}'+
-'#cmdk::backdrop{background:rgba(3,4,9,.7);backdrop-filter:blur(4px)}'+
-'#cmdk .cq{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);padding:16px 18px;font-size:15px;color:var(--ink);outline:none}'+
-'#cmdk .cl{max-height:52vh;overflow-y:auto;padding:8px}'+
-'#cmdk .ci{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-radius:10px;padding:11px 12px;font-size:13.5px;font-weight:700;color:var(--mut);cursor:pointer}'+
-'#cmdk .ci .ck{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);border:1px solid var(--line2);border-radius:6px;padding:2px 7px}'+
-'#cmdk .ci.sel,#cmdk .ci:hover{background:linear-gradient(135deg,rgba(91,108,255,.22),rgba(200,85,247,.14));color:#fff}'+
-'#cmdk .ch{padding:9px 18px;border-top:1px solid var(--line);font-size:10.5px;color:var(--dim);display:flex;gap:14px}'+
-'.kbd-hint{position:fixed;bottom:14px;right:14px;z-index:40;font-family:var(--mono);font-size:10px;color:var(--dim);border:1px solid var(--line);background:rgba(10,13,24,.85);border-radius:8px;padding:4px 8px;pointer-events:none}'+
-'@media (max-width:979px){.kbd-hint{display:none}}';
-document.head.appendChild(st);
-
-/* --- 1. View Transitions: нативные переходы при смене экрана --- */
-var origRender=render,lastKey='';
-render=function(){
-var key='';try{key=ui.screen+'|'+(ui.cat||'');}catch(e){}
-var nav=key!==lastKey;lastKey=key;
-if(nav&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-try{document.startViewTransition(function(){origRender();});return;}catch(e){}
-}
-origRender();
-};
-
-/* --- 2. Haptic feedback --- */
-document.addEventListener('click',function(e){
-var el=e.target.closest&&e.target.closest('[data-a]');if(!el)return;
-var a=el.dataset.a;
-try{
-if(a==='finish'||a==='goal-inc'||a==='habit-toggle'||a==='buy')navigator.vibrate&&navigator.vibrate(12);
-else if(a==='goal-submit'||a==='pro-activate'||a==='sync-import')navigator.vibrate&&navigator.vibrate([18,40,24]);
-else if(a==='nav'||a==='go-cat')navigator.vibrate&&navigator.vibrate(6);
-}catch(err){}
-});
-
-/* --- 3. Командная палитра (Ctrl/Cmd+K) --- */
-function go(s){ui.screen=s;ui.drawer=null;if(typeof clearPurls==='function')clearPurls();render();}
-var CMDS=[
-{t:tx('Сегодня','Today'),k:'1',f:function(){go('today');}},
-{t:tx('Активы','Assets'),k:'2',f:function(){go('assets');}},
-{t:tx('Календарь','Calendar'),k:'3',f:function(){go('calendar');}},
-{t:tx('Цели','Goals'),k:'4',f:function(){go('goals');}},
-{t:tx('Профиль','Profile'),k:'5',f:function(){go('profile');}},
-{t:tx('Синхронизация и защита','Sync & protection'),k:'',f:function(){go('sync');}},
-{t:tx('＋ Новая цель','＋ New goal'),k:'N',f:function(){ui.modal={type:'goal'};render();}},
-{t:tx('🖼 Карточка отчёта','🖼 Report card'),k:'',f:function(){shareCard(false);}},
-{t:tx('📤 Экспорт JSON','📤 Export JSON'),k:'',f:function(){
-var blob=new Blob([JSON.stringify(state,null,1)],{type:'application/json'});
-var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='veroquest-backup-'+dateStr(dayNow())+'.json';a.click();
-setTimeout(function(){URL.revokeObjectURL(a.href);},3000);toast(tx('Копия сохранена','Backup saved'),'success');}},
-{t:tx('🔊 Звук вкл/выкл','🔊 Toggle sound'),k:'',f:function(){state.sound=!state.sound;save();if(state.sound)snd('tap');render();}},
-{t:tx('☕ Поддержать проект','☕ Support the project'),k:'',f:function(){ui.modal={type:'donate'};render();}},
-{t:tx('🔑 Активировать Pro','🔑 Activate Pro'),k:'',f:function(){ui.modal={type:'pro'};render();}}
-];
-var dlg=null,q=null,list=null,sel=0,items=[];
-function paint(){
-var query=(q.value||'').trim().toLowerCase();
-items=CMDS.filter(function(c){return !query||c.t.toLowerCase().indexOf(query)>=0;});
-if(sel>=items.length)sel=0;
-list.innerHTML=items.length?items.map(function(c,i){
-return '<button class="ci'+(i===sel?' sel':'')+'" data-i="'+i+'"><span>'+esc(c.t)+'</span>'+(c.k?'<span class="ck">'+c.k+'</span>':'')+'</button>';
-}).join(''):'<div style="padding:18px;text-align:center;color:var(--dim);font-size:12px">'+tx('Ничего не найдено','Nothing found')+'</div>';
-var s=list.querySelector('.ci.sel');if(s)s.scrollIntoView({block:'nearest'});
-}
-function openK(){
-if(!dlg){
-dlg=document.createElement('dialog');dlg.id='cmdk';
-dlg.innerHTML='<input class="cq" id="cmdk-q" name="command-query" aria-label="'+tx('Команда или поиск','Command or search')+'" placeholder="'+tx('Команда или поиск…','Command or search…')+'" autocomplete="off"><div class="cl"></div><div class="ch"><span>↑↓ '+tx('выбор','select')+'</span><span>Enter '+tx('запуск','run')+'</span><span>Esc '+tx('закрыть','close')+'</span></div>';
-document.body.appendChild(dlg);
-q=dlg.querySelector('.cq');list=dlg.querySelector('.cl');
-q.addEventListener('input',paint);
-q.addEventListener('keydown',function(e){
-if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(items.length-1,sel+1);paint();}
-else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,sel-1);paint();}
-else if(e.key==='Enter'){e.preventDefault();runK(sel);}
-});
-dlg.addEventListener('cancel',function(e){e.preventDefault();closeK();});
-dlg.addEventListener('click',function(e){if(e.target!==dlg)return;var r=dlg.getBoundingClientRect();
-if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeK();});
-list.addEventListener('click',function(e){var b=e.target.closest('.ci');if(b)runK(+b.dataset.i);});
-}
-sel=0;q.value='';paint();
-try{dlg.showModal();}catch(e){dlg.setAttribute('open','');}
-q.focus();
-}
-function closeK(){if(!dlg)return;try{dlg.close();}catch(e){}dlg.removeAttribute('open');}
-function runK(i){var c=items[i];if(!c)return;closeK();c.f();}
-
-/* --- 4. Горячие клавиши --- */
-document.addEventListener('keydown',function(e){
-var tag=(e.target.tagName||'').toLowerCase();
-var typing=tag==='input'||tag==='textarea'||tag==='select'||e.target.isContentEditable;
-if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='k'||e.key==='K'||e.key==='л'||e.key==='Л')){
-e.preventDefault();if(dlg&&dlg.open)closeK();else openK();return;}
-if(typing||ui.locked)return;
-if(dlg&&dlg.open)return;
-if(ui.modal)return;
-if(e.ctrlKey||e.metaKey||e.altKey)return;
-var map={'1':'today','2':'assets','3':'calendar','4':'goals','5':'profile'};
-if(map[e.key]){go(map[e.key]);return;}
-if(e.key==='n'||e.key==='N'||e.key==='т'||e.key==='Т'){ui.modal={type:'goal'};render();return;}
-if(e.key==='/'){e.preventDefault();go('goals');setTimeout(function(){var s=document.getElementById('g-q');if(s)s.focus();},80);}
-});
-if(matchMedia('(min-width:980px)').matches){
-var h=document.createElement('div');h.className='kbd-hint';h.textContent='Ctrl+K · '+tx('команды','commands');
-document.body.appendChild(h);
-}
-
-/* --- 5. PWA shortcuts: ?action= из ярлыков ОС --- */
-try{
-var act=new URLSearchParams(location.search).get('action');
-if(act){
-if(act==='goal')ui.modal={type:'goal'};
-else if(act==='calendar')ui.screen='calendar';
-else if(act==='assets')ui.screen='assets';
-else if(act==='focus')ui.screen='today';
-render();
-history.replaceState(null,'',location.pathname);
-}
-}catch(e){}
-})();
-</script>
-<script src="wave2.js"></script>
+<script src="pro.js"></script>
 </body>
 </html>

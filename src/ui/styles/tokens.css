@@ -1,0 +1,16 @@
+:root{
+  --bg0:#05060c; --bg1:#0a0d18; --s1:#121732; --s2:#1a2145; --s3:#232c5c;
+  --line:#2a3462; --line2:#3a4788;
+  --ink:#eef1ff; --mut:#939cc4; --dim:#626c96;
+  --ind:#5b6cff; --vio:#8b5cf6; --mag:#c855f7; --cyn:#39c6ff;
+  --grn:#2dd4a0; --amb:#ffb020; --red:#ff4d6d; --ember:#ff6b5e;
+  --disp:'Unbounded',system-ui,sans-serif;
+  --body:'Manrope',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --r:18px; --nav-h:66px; --top-h:58px;
+  --scrim:rgba(3,4,9,.74);
+}
+body[data-theme="oled"]{
+  --bg0:#000000; --bg1:#04050a; --s1:#0a0e1e; --s2:#111634; --s3:#182046;
+  --line:#1e2749; --line2:#2c3768;
+}

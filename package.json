@@ -1,0 +1,18 @@
+{
+  "name": "veroquest",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Veroquest — честная RPG жизни. Offline-first PWA: индекс активов, серии, цели, привычки, календарь, фотоотчёты.",
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/check.mjs",
+    "test": "node tools/build.mjs --quiet && node --test tests/unit tests/integration tests/e2e",
+    "serve": "node tools/serve.mjs",
+    "license": "node tools/make-license.mjs",
+    "release": "node tools/build.mjs && node tools/check.mjs && node --test tests/unit tests/integration tests/e2e"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

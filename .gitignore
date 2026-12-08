@@ -1,4 +1,8 @@
+node_modules/
 tools/pro-key.json
 tools/last-license.txt
 tools/licenses.csv
-node_modules/
+public/js/
+public/css/
+.DS_Store
+*.log

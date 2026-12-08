@@ -30,7 +30,7 @@ if(!m)throw new Error(L('формат кода нарушен — он обре�
 if(!PUB||!PUB.x)throw new Error(L('публичный ключ не встроен — выполни node tools/sync-pro.mjs','public key not embedded'));
 if(!window.crypto||!crypto.subtle)throw new Error(L('криптография недоступна в этом браузере','crypto unavailable'));
 var key=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
-var ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b64uBytes(m[2]),b64uBytes(m[1]));
+var ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b64uBytes(m[2]),new TextEncoder().encode(m[1]));
 if(!ok)throw new Error(L('подпись не совпала — код выдан другим ключом','signature mismatch'));
 var p=JSON.parse(new TextDecoder().decode(b64uBytes(m[1])));
 if(!p||!p.id||!p.sku)throw new Error(L('пустое содержимое лицензии','empty payload'));

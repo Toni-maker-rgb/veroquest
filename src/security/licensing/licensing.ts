@@ -24,7 +24,7 @@ export async function verifyLicense(raw: string): Promise<ProLicense> {
   const sub = subtleCrypto();
   if (!sub) throw new Error(L('криптография недоступна в этом браузере', 'crypto unavailable in this browser'));
   const key = await sub.importKey('jwk', PUB as JsonWebKey, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-  const ok = await sub.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64uDec(m[2]) as BufferSource, b64uDec(m[1]) as BufferSource);
+  const ok = await sub.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64uDec(m[2]) as BufferSource, new TextEncoder().encode(m[1]) as BufferSource);
   if (!ok) throw new Error(L('подпись не совпала — код выдан другим ключом', 'signature mismatch — code issued by a different key'));
   const p = JSON.parse(new TextDecoder().decode(b64uDec(m[1]))) as ProLicense;
   if (!p || !p.id || !p.sku) throw new Error(L('пустое содержимое лицензии', 'empty license payload'));

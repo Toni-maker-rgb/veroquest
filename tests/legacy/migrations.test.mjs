@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { freshState, hydrate, migrateV1, migrateV3 } from '../../public/js/infrastructure/migrations/migrations.js';
-import { SCHEMA } from '../../public/js/domain/catalog.js';
-import { totalTasks, totalNotes } from '../../public/js/domain/progression/stats.js';
+import { freshState, hydrate, migrateV1, migrateV3 } from '../../draft-public/js/infrastructure/migrations/migrations.js';
+import { SCHEMA } from '../../draft-public/js/domain/catalog.js';
+import { totalTasks, totalNotes } from '../../draft-public/js/domain/progression/stats.js';
 
 test('freshState создаёт полную схему v4', () => {
   const s = freshState('Test');

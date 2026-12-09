@@ -1,10 +1,10 @@
-const CACHE_NAME = 'veroquest-v4-r10';
+const CACHE_NAME = 'veroquest-v4-r1';
 const OFFLINE_URL = './';
 const PRECACHE = [
   './', './index.html',
   './sanitize.js',
   './tombstones.js',
-  './pro.js', './wave2.js', './pro-pub.json', './manifest.json',
+  './pro.js', './wave2.js', './pro-pub.json', './manifest.json', './fonts.css',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable.png', './icons/apple-touch-icon.png'
 ];
@@ -106,7 +106,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(req).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((resp) => {
-        if (resp && resp.ok && (url.origin === location.origin || url.hostname.endsWith('gstatic.com') || url.hostname.endsWith('googleapis.com'))) {
+        if (resp && resp.ok && url.origin === location.origin) {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
         }

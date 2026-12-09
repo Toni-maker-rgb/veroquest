@@ -1,7 +1,7 @@
 export type Lang = 'ru' | 'en';
 export type CategoryId = 'training' | 'finance' | 'reading' | 'health' | 'study';
 export type GoalCategory = CategoryId | 'life';
-export type ScreenId = 'today' | 'category' | 'assets' | 'calendar' | 'goals' | 'profile' | 'sync';
+export type ScreenId = 'today' | 'category' | 'assets' | 'calendar' | 'goals' | 'insights' | 'profile' | 'sync';
 export type FeedKind = 'up' | 'crash' | 'fail' | 'break' | 'goal' | 'focus' | 'tamper';
 export type GoalFilter = 'all' | 'active' | 'done' | 'overdue';
 export type GoalSort = 'manual' | 'deadline' | 'progress' | 'new';

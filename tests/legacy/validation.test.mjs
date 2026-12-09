@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { esc, clamp, fnv64, b64enc, b64dec, b64uDec, cleanCode, rng } from '../../public/js/security/validation/validation.js';
-import { dateStr, parseDate, dayNow, fmtTime } from '../../public/js/domain/time.js';
-import { validPinFormat } from '../../public/js/security/pin-lock/pin-lock.js';
+import { esc, clamp, fnv64, b64enc, b64dec, b64uDec, cleanCode, rng } from '../../draft-public/js/security/validation/validation.js';
+import { dateStr, parseDate, dayNow, fmtTime } from '../../draft-public/js/domain/time.js';
+import { validPinFormat } from '../../draft-public/js/security/pin-lock/pin-lock.js';
 
 test('esc защищает от инъекций', () => {
   assert.equal(esc('<img src=x onerror="alert(1)">'), '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');

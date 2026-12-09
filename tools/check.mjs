@@ -39,6 +39,11 @@ for (const f of [...walk('public/js', '.js'), 'public/sw.js']) {
   if (!fs.existsSync(f)) continue;
   checkJs(fs.readFileSync(f, 'utf8'), f.replace(/\\/g, '/'));
 }
+/* 2b. Продакшен-монолит app/: тот же JS-парсер */
+for (const f of walk('app', '.js')) {
+  checkJs(fs.readFileSync(f, 'utf8'), f.replace(/\\/g, '/'));
+}
+
 
 /* 3. Инструменты */
 for (const f of walk('tools', '.mjs')) {
@@ -69,6 +74,15 @@ try {
 const html = fs.readFileSync('public/index.html', 'utf8');
 if (!/js\/main\.js/.test(html)) fail('public/index.html', 'нет подключения js/main.js');
 else ok('public/index.html');
+
+/* 6b. Ни один html не ссылается на сторонние font-CDN */
+for (const f of ['index.html', 'app/index.html', 'public/index.html']) {
+  if (!fs.existsSync(f)) continue;
+  const h = fs.readFileSync(f, 'utf8');
+  if (/fonts\.(googleapis|gstatic)\.com/.test(h)) fail(f, 'осталась ссылка на font-CDN — нарушает приватность (крит-3)');
+  else ok(f + ': без font-CDN');
+}
+
 
 /* 7. Сторож секретов */
 const tracked = spawnSync('git', ['ls-files'], { encoding: 'utf8' });

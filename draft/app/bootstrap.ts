@@ -32,7 +32,7 @@ import { paintCharts } from '../ui/components/charts.ts';
 import { L } from '../ui/i18n.ts';
 import { APP_VERSION, BOOSTY, LOCK_KEY, SESS_KEY, SAVE_KEY, CATS } from '../domain/catalog.ts';
 import { dayNow, dateStr } from '../domain/time.ts';
-import type { CategoryId, GoalCategory, GoalFilter, GoalSort, PomoMode, ScreenId } from '../domain/types.ts';
+import type { AppState, CategoryId, GoalCategory, GoalFilter, GoalSort, PomoMode, ScreenId } from '../domain/types.ts';
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -1117,7 +1117,7 @@ function heartbeat(): void {
 export async function bootstrap(): Promise<void> {
   const device = guessDevice();
   const raw = readRaw();
-  let loaded = null as never;
+  let loaded: AppState | null = null;
   let src = 'fresh';
   let migrated = false;
 

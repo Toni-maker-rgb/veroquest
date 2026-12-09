@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { xpReq } from '../../public/js/domain/progression/progression.js';
-import { freshState } from '../../public/js/infrastructure/migrations/migrations.js';
-import { setState, S } from '../../public/js/app/app-state.js';
-import { levelLoop } from '../../public/js/domain/progression/progression.js';
-import { TASKS, ALL_TASKS, CATS } from '../../public/js/domain/catalog.js';
+import { xpReq } from '../../draft-public/js/domain/progression/progression.js';
+import { freshState } from '../../draft-public/js/infrastructure/migrations/migrations.js';
+import { setState, S } from '../../draft-public/js/app/app-state.js';
+import { levelLoop } from '../../draft-public/js/domain/progression/progression.js';
+import { TASKS, ALL_TASKS, CATS } from '../../draft-public/js/domain/catalog.js';
 
 const store = new Map();
 globalThis.localStorage = {

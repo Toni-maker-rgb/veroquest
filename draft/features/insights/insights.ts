@@ -125,7 +125,7 @@ export function computeInsights(s: AppState, windowDays: 90 | 365): InsightsRepo
 
   const goals: GoalImpact[] = s.goals
     .filter((g) => g.status === 'done' && g.doneAt && dayOfTs(g.doneAt) >= from)
-    .map((g) => {
+    .map((g): GoalImpact => {
       const doneDay = dayOfTs(g.doneAt);
       const ahead = g.deadline - doneDay;
       return {

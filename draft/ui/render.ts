@@ -9,6 +9,7 @@ import { renderCategory } from './screens/category.ts';
 import { renderAssets } from './screens/assets.ts';
 import { renderCalendar, dayDrawerBody, fillPhotos } from './screens/calendar.ts';
 import { renderGoals, goalDrawerBody } from './screens/goals.ts';
+import { renderInsights } from './screens/insights.ts';
 import { renderProfile } from './screens/profile.ts';
 import { renderSync, fillBackups } from './screens/sync.ts';
 import { renderModal } from './modals/index.ts';
@@ -27,6 +28,7 @@ const NAV: Array<[ScreenId, string, string]> = [
   ['assets', 'Активы', 'Assets'],
   ['calendar', 'Календарь', 'Calendar'],
   ['goals', 'Цели', 'Goals'],
+  ['insights', 'Инсайты', 'Insights'],
   ['profile', 'Профиль', 'Profile']
 ];
 
@@ -101,6 +103,7 @@ function screenHtml(): string {
   if (route.screen === 'assets') return renderAssets();
   if (route.screen === 'calendar') return renderCalendar();
   if (route.screen === 'goals') return renderGoals();
+  if (route.screen === 'insights') return renderInsights();
   if (route.screen === 'profile') return renderProfile();
   if (route.screen === 'sync') return renderSync();
   return renderToday();

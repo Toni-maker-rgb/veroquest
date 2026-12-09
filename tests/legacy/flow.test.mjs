@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { freshState } from '../../public/js/infrastructure/migrations/migrations.js';
-import { setState, S, commit, persistNow } from '../../public/js/app/app-state.js';
-import { readRaw, verifyEnv } from '../../public/js/infrastructure/storage/storage.js';
-import { hydrate } from '../../public/js/infrastructure/migrations/migrations.js';
-import { ensureQuest, ensureEvent, ensureDay } from '../../public/js/domain/progression/daily.js';
-import { todayTasks, acceptChallenge, executeTask, expireCheck } from '../../public/js/domain/tasks/tasks.js';
-import { createGoal, goalProgress, removeGoal } from '../../public/js/domain/goals/goals.js';
-import { addHabit, toggleHabit, habitStreak } from '../../public/js/domain/habits/habits.js';
-import { checkAch } from '../../public/js/domain/achievements/achievements.js';
-import { setAchQuiet } from '../../public/js/domain/achievements/achievements.js';
-import { dayNow, dateStr } from '../../public/js/domain/time.js';
-import { makeSyncCode, parseSyncCode, mergeState } from '../../public/js/infrastructure/sync/sync.js';
+import { freshState } from '../../draft-public/js/infrastructure/migrations/migrations.js';
+import { setState, S, commit, persistNow } from '../../draft-public/js/app/app-state.js';
+import { readRaw, verifyEnv } from '../../draft-public/js/infrastructure/storage/storage.js';
+import { hydrate } from '../../draft-public/js/infrastructure/migrations/migrations.js';
+import { ensureQuest, ensureEvent, ensureDay } from '../../draft-public/js/domain/progression/daily.js';
+import { todayTasks, acceptChallenge, executeTask, expireCheck } from '../../draft-public/js/domain/tasks/tasks.js';
+import { createGoal, goalProgress, removeGoal } from '../../draft-public/js/domain/goals/goals.js';
+import { addHabit, toggleHabit, habitStreak } from '../../draft-public/js/domain/habits/habits.js';
+import { checkAch } from '../../draft-public/js/domain/achievements/achievements.js';
+import { setAchQuiet } from '../../draft-public/js/domain/achievements/achievements.js';
+import { dayNow, dateStr } from '../../draft-public/js/domain/time.js';
+import { makeSyncCode, parseSyncCode, mergeState } from '../../draft-public/js/infrastructure/sync/sync.js';
 
 const elStub = () => ({
   style: {}, dataset: {},

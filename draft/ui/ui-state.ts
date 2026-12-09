@@ -24,6 +24,7 @@ export interface UiState {
   prevCoins: number;
   pendingToasts: Array<[string, string]>;
   ob: { step: number; name: string; cats: CategoryId[]; pledge: boolean };
+  insightsWindow: 90 | 365;
   cmdk: boolean;
   cmdkQuery: string;
   cmdkIndex: number;
@@ -51,6 +52,7 @@ const ui: UiState = {
   prevCoins: 0,
   pendingToasts: [],
   ob: { step: 1, name: '', cats: [], pledge: false },
+  insightsWindow: 365,
   cmdk: false,
   cmdkQuery: '',
   cmdkIndex: 0

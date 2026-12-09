@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizeState, stripDangerous, safeAssign } from '../../public/js/security/validation/sanitize.js';
-import { freshState, hydrate } from '../../public/js/infrastructure/migrations/migrations.js';
-import { mergeState } from '../../public/js/infrastructure/sync/sync.js';
+import { sanitizeState, stripDangerous, safeAssign } from '../../draft-public/js/security/validation/sanitize.js';
+import { freshState, hydrate } from '../../draft-public/js/infrastructure/migrations/migrations.js';
+import { mergeState } from '../../draft-public/js/infrastructure/sync/sync.js';
 
 test('stripDangerous удаляет __proto__/constructor/prototype рекурсивно', () => {
   const o = JSON.parse('{"a":{"__proto__":{"x":1},"ok":2},"constructor":{"y":3},"b":[{"prototype":{}}]}');

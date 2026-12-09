@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { freshState } from '../../public/js/infrastructure/migrations/migrations.js';
-import { setState, S } from '../../public/js/app/app-state.js';
-import { assetAdd, assetDrop, getSeries, deltaToday } from '../../public/js/domain/assets/assets.js';
-import { dayNow } from '../../public/js/domain/time.js';
+import { freshState } from '../../draft-public/js/infrastructure/migrations/migrations.js';
+import { setState, S } from '../../draft-public/js/app/app-state.js';
+import { assetAdd, assetDrop, getSeries, deltaToday } from '../../draft-public/js/domain/assets/assets.js';
+import { dayNow } from '../../draft-public/js/domain/time.js';
 
 const store = new Map();
 globalThis.localStorage = {

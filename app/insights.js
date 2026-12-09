@@ -83,6 +83,7 @@ ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
 var cx=document.getElementById('vqi-close');if(cx)cx.onclick=function(){ov.remove();};
 var buy=document.getElementById('vqi-buy');if(buy)buy.onclick=function(){ov.remove();try{ui.modal={type:'pro'};render();}catch(e){}};
 }
+}
 if(!document.getElementById('vqi-css')){var stl=document.createElement('style');stl.id='vqi-css';stl.textContent=CSS;document.head.appendChild(stl);}
 setInterval(function(){
 var chips=document.querySelector('.range-chips');

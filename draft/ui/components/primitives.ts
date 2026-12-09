@@ -1,6 +1,7 @@
 import { esc, clamp } from '../../security/validation/validation.ts';
 
 const PATHS: Record<string, string> = {
+  insights: '<path d="M5 20v-8M11 20V4M17 20v-5M3 20h18"/>',
   today: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/>',
   assets: '<path d="M4 19V5"/><path d="M4 19h16"/><path d="m6.5 14.5 4-5 3.5 3 4.5-6"/>',
   calendar: '<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/><circle cx="9" cy="14.5" r="1.1" fill="currentColor" stroke="none"/>',

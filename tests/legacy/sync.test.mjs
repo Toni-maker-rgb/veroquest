@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { freshState } from '../../public/js/infrastructure/migrations/migrations.js';
-import { mergeState, makeSyncCode, parseSyncCode } from '../../public/js/infrastructure/sync/sync.js';
-import { makeEnvelope, verifyEnv, envelopeSync } from '../../public/js/infrastructure/storage/storage.js';
+import { freshState } from '../../draft-public/js/infrastructure/migrations/migrations.js';
+import { mergeState, makeSyncCode, parseSyncCode } from '../../draft-public/js/infrastructure/sync/sync.js';
+import { makeEnvelope, verifyEnv, envelopeSync } from '../../draft-public/js/infrastructure/storage/storage.js';
 
 const store = new Map();
 globalThis.localStorage = {

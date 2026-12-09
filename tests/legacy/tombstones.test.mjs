@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { freshState } from '../../public/js/infrastructure/migrations/migrations.js';
-import { mergeState } from '../../public/js/infrastructure/sync/sync.js';
+import { freshState } from '../../draft-public/js/infrastructure/migrations/migrations.js';
+import { mergeState } from '../../draft-public/js/infrastructure/sync/sync.js';
 
 const goal = (id, updatedAt) => ({ id, title: 'G', cat: 'reading', target: 10, unit: 'стр', progress: 1, created: 1, deadline: 99, status: 'active', linked: false, doneAt: 0, updatedAt });
 const habit = (id, updatedAt) => ({ id, emoji: '💧', name: 'Вода', history: { '2026-01-01': true }, updatedAt });

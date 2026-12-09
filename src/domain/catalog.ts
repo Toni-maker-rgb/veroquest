@@ -197,6 +197,15 @@ export const WD_FULL: Record<string, string[]> = {
   ru: ['Понедельник', 'Вторник', 'Среда', 'Четверник', 'Пятница', 'Суббота', 'Воскресенье'],
   en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 };
+export const PACKS: Array<{ sku: string; icon: string; ru: string; en: string; price: number }> = [
+  { sku: 'pack-fitness', icon: '💪', ru: 'Fitness & Body', en: 'Fitness & Body', price: 399 },
+  { sku: 'pack-mind', icon: '🧠', ru: 'Mind & Learning', en: 'Mind & Learning', price: 399 },
+  { sku: 'pack-career', icon: '💼', ru: 'Career & Money', en: 'Career & Money', price: 499 },
+  { sku: 'pack-discipline', icon: '⚡', ru: 'Discipline & Focus', en: 'Discipline & Focus', price: 349 },
+  { sku: 'pack-growth', icon: '🌱', ru: 'Personal Development', en: 'Personal Development', price: 349 },
+  { sku: 'pack-challenges', icon: '🗓', ru: '30/60/90-day Challenges', en: '30/60/90-day Challenges', price: 199 }
+];
+
 
 export const CAMPAIGN = {
   title: ['Новый год. Новый человек.', 'New Year. New You.'],

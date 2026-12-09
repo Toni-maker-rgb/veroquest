@@ -173,6 +173,7 @@ function buildCommands(): void {
   setCommands([
     { t: L('Сегодня', 'Today'), k: '1', run: go('today') },
     { t: L('Активы', 'Assets'), k: '2', run: go('assets') },
+    { t: L('📊 Инсайты (Pro)', '📊 Insights (Pro)'), k: '', run: go('insights') },
     { t: L('Календарь', 'Calendar'), k: '3', run: go('calendar') },
     { t: L('Цели', 'Goals'), k: '4', run: go('goals') },
     { t: L('Профиль', 'Profile'), k: '5', run: go('profile') },
@@ -300,6 +301,11 @@ function handleClick(e: MouseEvent): void {
       break;
     case 'reroll':
       reroll(cat);
+      render();
+      break;
+    case 'ins-window':
+      getUi().insightsWindow = Number(el.dataset.n || 365) === 90 ? 90 : 365;
+      sound('tap');
       render();
       break;
     case 'range':

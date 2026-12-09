@@ -1,7 +1,7 @@
 import type { CategoryId, Route, ScreenId } from '../domain/types.ts';
 import { CATS } from '../domain/catalog.ts';
 
-const SCREENS: ScreenId[] = ['today', 'category', 'assets', 'calendar', 'goals', 'profile', 'sync'];
+const SCREENS: ScreenId[] = ['today', 'category', 'assets', 'calendar', 'goals', 'insights', 'profile', 'sync'];
 const listeners = new Set<(r: Route) => void>();
 let current: Route = { screen: 'today', cat: 'training' };
 

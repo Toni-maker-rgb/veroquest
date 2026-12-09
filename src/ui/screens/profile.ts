@@ -48,8 +48,8 @@ export function renderProfile(): string {
         '<div class="kv"><span class="k">' + L('Активирована', 'Activated') + '</span><span class="v">' + fmtDate(dayOfTs(s.pro.issued || Date.now())) + '</span></div>'
       : '<div class="hint">' +
         L(
-          'Разовая лицензия: CSV-экспорт, годовой отчёт-карточка и OLED-тема. Без подписки и без серверов.',
-          'One-time license: CSV export, year report card and OLED theme. No subscription, no servers.'
+          'Разовая лицензия. Главное — Insights: 12 месяцев аналитики, сравнение периодов и объяснения причин. Плюс CSV, годовой отчёт, OLED-тема. Без подписки и серверов.',
+          'One-time license. Headline: Insights — 12 months of analytics, period comparison and causal explanations. Plus CSV, year report, OLED theme. No subscription, no servers.'
         ) +
         '</div><div class="ladder">' +
         CAMPAIGN.ladder.map((x, i) => '<span class="' + (i === 0 ? 'now' : '') + '">' + x.label + ' · ' + x.price + ' ₽</span>').join('') +

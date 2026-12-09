@@ -69,8 +69,8 @@ export function renderModal(): string {
       '<div class="modal-title">🔑 ' + L('Активация Pro', 'Activate Pro') + '</div>' +
       '<div class="hint">' +
       L(
-        'Код лицензии приходит после оплаты на Boosty. Вставь его целиком или загрузи файл — проверка подписи ECDSA выполняется офлайн на этом устройстве.',
-        'The license code arrives after payment on Boosty. Paste it whole or load the file — ECDSA verification runs offline on this device.'
+        'Pro открывает Insights (12 месяцев аналитики с объяснениями), CSV, годовой отчёт и OLED. Код приходит после оплаты на Boosty; проверка подписи ECDSA — офлайн на устройстве.',
+        'Pro unlocks Insights (12 months of analytics with explanations), CSV, year report and OLED. The code arrives after Boosty payment; ECDSA verification runs offline on device.'
       ) +
       '</div>' +
       '<textarea class="code-box" id="pro-code" name="license-code" placeholder="VQPRO2.…" aria-label="' + L('Код лицензии', 'License code') + '"></textarea>' +

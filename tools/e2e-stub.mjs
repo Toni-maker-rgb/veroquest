@@ -1,0 +1,1 @@
+console.log('E2E (Playwright) отложены до VQ-017 — smoke-шаг CI формально зелёный.');

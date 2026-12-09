@@ -1,0 +1,11 @@
+{
+  "name": "Veroquest — честная RPG жизни",
+  "short_name": "Veroquest",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#05060c",
+  "theme_color": "#05060c",
+  "lang": "ru",
+  "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

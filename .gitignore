@@ -7,3 +7,6 @@ public/css/
 .DS_Store
 *.log
 tools/fonts-cache/
+dist/
+draft-public/
+_pages/

@@ -28,9 +28,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 29 12 16 30 3 12Z' fill='%235b6cff'/%3E%3Cpath d='M6 15h6l2-5 4 9 2-4h6' stroke='%23ffb020' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <style>
 :root{
 --bg0:#05060c;--bg1:#0a0d18;--s1:#121732;--s2:#1a2145;--s3:#232c5c;
@@ -1204,7 +1202,7 @@ const settings='<div class="sec-title">'+tx('Настройки','Settings')+'</
 '<button class="btn ghost" data-a="import-trigger">📥 '+tx('Импорт','Import')+'</button><input type="file" id="import-file" accept="application/json,.json,.txt" hidden></div>'+
 (s.demo?'<button class="btn ghost full" data-a="start-own">'+tx('Очистить демо и начать заново','Clear demo and start over')+'</button>':'')+
 '<button class="btn danger full" data-a="reset-open">'+tx('Сбросить всё','Reset everything')+'</button></div>';
-return '<div class="screen">'+head+hero+pro+sync+stats+ach+shop+settings+'<div class="about">Veroquest · vero («'+tx('правда','truth')+'») + quest. '+tx('Все данные хранятся только на твоём устройстве.','All data stays on your device only.')+'<br>© 2026 Veroquest</div></div>';}
+return '<div class="screen">'+head+hero+pro+sync+stats+ach+shop+settings+'<div class="about">Veroquest · vero («'+tx('правда','truth')+'») + quest. '+tx('Все данные хранятся только на твоём устройстве. Приложение не делает ни одного сетевого запроса: даже шрифты локальные.','All data stays on your device only. The app sends zero network requests — even fonts are local.')+'<br>© 2026 Veroquest</div></div>';}
 
 function renderSync(){const s=state,lock=getLock();
 const head='<div class="back"><button class="btn ico" data-a="nav" data-k="profile">←</button><div class="t">☁️ '+tx('Аккаунт и синхронизация','Account & sync')+'</div><span class="ok">v4.0</span></div>';

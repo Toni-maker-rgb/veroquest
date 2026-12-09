@@ -1,5 +1,5 @@
 /* VEROQUEST PWA · Service Worker */
-const CACHE_NAME = 'veroquest-v4-e62e4760';
+const CACHE_NAME = 'veroquest-v4-8edc08f2';
 const OFFLINE_URL = './';
 const PRECACHE = [
   './',
@@ -7,6 +7,7 @@ const PRECACHE = [
   './manifest.json',
   './css/tokens.css',
   './css/app.css',
+  './css/fonts.css',
   './js/main.js',
   './icons/icon.svg',
   './icons/icon-192.png',
@@ -72,7 +73,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(req).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((resp) => {
-        if (resp && resp.ok && (url.origin === location.origin || url.hostname.endsWith('gstatic.com') || url.hostname.endsWith('googleapis.com'))) {
+        if (resp && resp.ok && (url.origin === location.origin || url.hostname.endsWith('url.origin === location.origin') || url.hostname.endsWith('url.origin === location.origin'))) {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
         }

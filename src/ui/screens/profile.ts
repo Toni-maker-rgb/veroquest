@@ -135,7 +135,7 @@ export function renderProfile(): string {
 
   const about =
     '<div class="about">Veroquest · vero («' + L('правда', 'truth') + '») + quest. ' +
-    L('Все данные хранятся только на твоём устройстве.', 'All data stays on your device only.') + '<br>' +
+    L('Все данные хранятся только на твоём устройстве. Приложение не делает ни одного сетевого запроса: даже шрифты локальные.', 'All data stays on your device only. The app sends zero network requests — even fonts are local.') + '<br>' +
     TASK_COUNT + ' ' + L('заданий', 'tasks') + ' · ' + ACH.length + ' ' + L('достижений', 'achievements') + ' · © 2026 Veroquest</div>';
 
   return '<div class="screen">' + head + hero + proCard + syncCard + stats + ach + shop + settings + about + '</div>';

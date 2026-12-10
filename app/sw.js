@@ -1,4 +1,4 @@
-const CACHE_NAME = 'veroquest-v4-r1';
+const CACHE_NAME = 'veroquest-v4-r13';
 const OFFLINE_URL = './';
 const PRECACHE = [
   './', './index.html',

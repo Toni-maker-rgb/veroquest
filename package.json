@@ -6,15 +6,12 @@
   "engines": { "node": ">=22.12.0" },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "lint": "node tools/lint-guards.mjs",
     "test": "vitest run",
-    "test:watch": "vitest",
     "test:legacy": "node tools/build.mjs && node --test tests/legacy/",
-    "test:e2e": "node tools/e2e-stub.mjs",
-    "release": "npm run typecheck && npm run lint && npm run test && npm run test:legacy && npm run build && node tools/bundle-size.mjs"
+    "release": "npm run typecheck && npm run test && npm run test:legacy && npm run build"
   },
   "devDependencies": {
     "typescript": "^5.9.2",

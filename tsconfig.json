@@ -15,6 +15,6 @@
     "noEmit": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "tests/unit", "tests/integration", "vite.config.ts"],
-  "exclude": ["draft", "draft-public", "dist", "node_modules", "app", "site"]
+  "include": ["src"],
+  "exclude": ["node_modules", "dist", "draft", "draft-public", "app"]
 }

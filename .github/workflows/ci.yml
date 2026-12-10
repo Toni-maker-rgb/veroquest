@@ -10,10 +10,5 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run test
-      - run: npm run test:legacy
-      - run: npm run build
-      - run: node tools/bundle-size.mjs
+      - run: npm run release
       - run: npm run test:e2e

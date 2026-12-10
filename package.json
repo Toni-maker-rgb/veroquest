@@ -9,9 +9,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "lint": "node tools/lint-guards.mjs",
     "test": "vitest run",
     "test:legacy": "node tools/build.mjs && node --test tests/legacy/",
-    "release": "npm run typecheck && npm run test && npm run test:legacy && npm run build"
+    "test:e2e": "node tools/e2e-stub.mjs",
+    "release": "npm run typecheck && npm run lint && npm run test && npm run test:legacy && npm run build && node tools/bundle-size.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.2",

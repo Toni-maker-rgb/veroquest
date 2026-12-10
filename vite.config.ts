@@ -6,6 +6,8 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.ts'],
     exclude: ['tests/legacy/**', 'node_modules/**', 'dist/**', 'draft/**', 'draft-public/**', 'app/**'],
-    environment: 'node'
+    environment: 'node',
+    pool: 'forks',
+    fileParallelism: false
   }
 });

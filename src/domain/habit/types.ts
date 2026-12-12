@@ -7,6 +7,8 @@ export type HabitFrequency =
 
 export type HabitLogStatus = 'completed' | 'skipped' | 'missed';
 
+export interface HabitPause { from: string; to?: string }
+
 export interface Habit {
   id: string;
   profileId: string;
@@ -15,6 +17,7 @@ export interface Habit {
   frequency: HabitFrequency;
   categoryId?: string;
   targetPerDay: number;
+  pauses: HabitPause[];
   createdAt: string;
   updatedAt: string;
   archivedAt?: string;

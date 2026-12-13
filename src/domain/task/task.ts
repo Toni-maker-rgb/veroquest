@@ -96,15 +96,25 @@ function instanceKey(task: Task, localDate?: string): string | null {
   return 'task:' + task.id + ':once';
 }
 
-function netCompleted(events: TaskEvent[], key: string): TaskEvent | null {
+function matchesInstance(e: TaskEvent, baseKey: string): boolean {
+  return e.type === 'task_completed' &&
+    (e.idempotencyKey === baseKey || e.idempotencyKey.startsWith(baseKey + '#'));
+}
+
+function activeCompletion(events: TaskEvent[], baseKey: string): TaskEvent | null {
   const reversed = new Set(
     events.filter((e) => e.type === 'task_completion_reversed' && e.reversalOf).map((e) => e.reversalOf)
   );
-  const completions = events.filter((e) => e.idempotencyKey === key && e.type === 'task_completed');
+  const completions = events.filter((e) => matchesInstance(e, baseKey));
   for (let i = completions.length - 1; i >= 0; i--) {
     if (!reversed.has(completions[i].id)) return completions[i];
   }
   return null;
+}
+
+function nextInstanceKey(events: TaskEvent[], baseKey: string): string {
+  const prior = events.filter((e) => matchesInstance(e, baseKey)).length;
+  return prior === 0 ? baseKey : baseKey + '#' + (prior + 1);
 }
 
 export function completeTask(
@@ -116,11 +126,11 @@ export function completeTask(
     if (task.status !== 'active') return noop;
     if (!localDate || !isScheduledOn(task.recurrence, task.createdAt.slice(0, 10), localDate)) return noop;
   } else if (task.status !== 'active') return noop;
-  const key = instanceKey(task, localDate);
-  if (!key || netCompleted(events, key)) return noop;
+  const baseKey = instanceKey(task, localDate);
+  if (!baseKey || activeCompletion(events, baseKey)) return noop;
   const ev: TaskEvent = {
     id: eventId, profileId: task.profileId, taskId: task.id,
-    type: 'task_completed', occurredAt: nowISO, idempotencyKey: key
+    type: 'task_completed', occurredAt: nowISO, idempotencyKey: nextInstanceKey(events, baseKey)
   };
   const next: Task = task.recurrence
     ? { ...task, updatedAt: nowISO }
@@ -132,9 +142,9 @@ export function undoCompletion(
   task: Task, events: TaskEvent[], nowISO: string, eventId: string, localDate?: string
 ): { task: Task; events: TaskEvent[]; changed: boolean; reversal?: TaskEvent } {
   const noop = { task, events, changed: false };
-  const key = instanceKey(task, localDate);
-  if (!key) return noop;
-  const orig = netCompleted(events, key);
+  const baseKey = instanceKey(task, localDate);
+  if (!baseKey) return noop;
+  const orig = activeCompletion(events, baseKey);
   if (!orig) return noop;
   const rev: TaskEvent = {
     id: eventId, profileId: task.profileId, taskId: task.id,

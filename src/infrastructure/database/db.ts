@@ -1,7 +1,7 @@
 import Dexie from 'dexie';
 import type { Table } from 'dexie';
 import type { Profile } from '../../domain/profile/types';
-import type { Task } from '../../domain/task/types';
+import type { Task, TaskEvent } from '../../domain/task/types';
 import type { Habit, HabitLog } from '../../domain/habit/types';
 import type { Category } from '../../domain/category/types';
 import type { Quest } from '../../domain/quest/types';
@@ -71,6 +71,7 @@ export interface MetadataRecord {
 export class VeroquestDB extends Dexie {
   profiles!: Table<Profile, string>;
   tasks!: Table<Task, string>;
+  taskEvents!: Table<TaskEvent, string>;
   habits!: Table<Habit, string>;
   habitLogs!: Table<HabitLog, string>;
   categories!: Table<Category, string>;
@@ -108,6 +109,10 @@ export class VeroquestDB extends Dexie {
       licenses: 'id, sku, licenseId, activatedAt',
       syncQueue: 'id, profileId, status, createdAt',
       metadata: 'key, updatedAt',
+    });
+
+    this.version(2).stores({
+      taskEvents: 'id, profileId, taskId, idempotencyKey, occurredAt, [taskId+idempotencyKey]'
     });
   }
 }

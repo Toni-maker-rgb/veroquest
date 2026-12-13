@@ -29,3 +29,9 @@ export function levelProgress(totalXp: number): LevelProgress {
     progressPercent: Math.min(100, Math.round((cur / need) * 100))
   };
 }
+
+/** XP за выполнение задачи: сложность 1..5 → 10..50 XP. Версия алгоритма 1. */
+export function taskXp(difficulty: number): number {
+  const d = Math.max(1, Math.min(5, Math.round(difficulty)));
+  return d * 10;
+}

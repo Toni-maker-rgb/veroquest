@@ -130,3 +130,15 @@ describe('domain/progress', () => {
     expect(computeIndex(evs, '2026-12-10', '2026-12-10', TZ).value).toBe(1010);
   });
 });
+
+  it('ключ остаётся занятым навсегда; новое начисление требует нового ключа', () => {
+    const a = applyAward([], award('e1', 'k1', 30, '2026-12-10T08:00:00Z'));
+    const r = reverseAward(a.events, 'e1', 'r1', '2026-12-10T09:00:00Z');
+    expect(totalXp(r.events)).toBe(0);
+    const same = applyAward(r.events, award('e2', 'k1', 30, '2026-12-10T10:00:00Z'));
+    expect(same.accepted).toBe(false);
+    expect(totalXp(same.events)).toBe(0);
+    const next = applyAward(r.events, award('e3', 'k1#2', 30, '2026-12-10T10:00:00Z'));
+    expect(next.accepted).toBe(true);
+    expect(totalXp(next.events)).toBe(30);
+  });

@@ -18,8 +18,12 @@
     "release": "npm run typecheck && npm run lint && npm run test && npm run test:legacy && npm run build && node tools/bundle-size.mjs"
   },
   "devDependencies": {
+    "fake-indexeddb": "^6.2.9",
     "typescript": "^5.9.2",
     "vite": "^6.3.5",
     "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "dexie": "^4.4.7"
   }
 }

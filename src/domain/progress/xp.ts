@@ -35,3 +35,8 @@ export function taskXp(difficulty: number): number {
   const d = Math.max(1, Math.min(5, Math.round(difficulty)));
   return d * 10;
 }
+
+/** XP за выполнение привычки на день: 10 XP за день. Версия алгоритма 1. */
+export function habitXp(): number {
+  return 10;
+}

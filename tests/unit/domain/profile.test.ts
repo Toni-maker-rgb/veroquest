@@ -93,6 +93,19 @@ describe('domain/profile', () => {
     expect(() => planProfileDeletion(profiles, 'p1', 'p9', true)).toThrow();
   });
 
+    it('единственный профиль удалить можно: переключаться некуда', () => {
+    const only = mk('p1');
+    const plan = planProfileDeletion([only], 'p1', 'p1', true);
+    expect(plan.profileId).toBe('p1');
+    expect(plan.exportRecommended).toBe(true);
+  });
+
+  it('активный удалить можно, если остальные архивные', () => {
+    const active = mk('p1');
+    const archived = archiveProfile(mk('p2'), LATER).profile;
+    expect(() => planProfileDeletion([active, archived], 'p1', 'p1', true)).not.toThrow();
+  });
+
   it('демо-сброс только для демо и только его данные', () => {
     const demo = createDemoProfile('d1', NOW);
     const main = mk('p1');

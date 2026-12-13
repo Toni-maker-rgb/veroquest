@@ -79,7 +79,10 @@ export function planProfileDeletion(
   if (!confirmed) throw new Error('Explicit confirmation required to delete a profile');
   const t = profiles.find((p) => p.id === targetId);
   if (!t) throw new Error('Unknown profile');
-  if (targetId === activeId) throw new Error('Switch to another profile before deleting the active one');
+  const switchable = profiles.filter((p) => p.id !== targetId && !p.archivedAt);
+  if (targetId === activeId && switchable.length > 0) {
+    throw new Error('Switch to another profile before deleting the active one');
+  }
   return { profileId: targetId, exportRecommended: true, purgeEntitiesOfProfile: targetId };
 }
 

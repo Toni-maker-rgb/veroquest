@@ -1,8 +1,14 @@
 export type GoalStatus = 'active' | 'done';
 export type GoalCategory = 'training' | 'finance' | 'reading' | 'health' | 'study' | 'life';
 
+/**
+ * Единицы времени (унаследованы из legacy):
+ * - created, deadline — номер дня (Unix days, целое)
+ * - doneAt, updatedAt — миллисекунды Unix epoch (0 = не было)
+ */
 export interface Goal {
   id: string;
+  profileId: string;
   title: string;
   cat: GoalCategory;
   target: number;

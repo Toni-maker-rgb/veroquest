@@ -134,14 +134,34 @@ describe('application/ProfileService', () => {
     await db.delete();
   });
 
-  it('delete: последний профиль снимает активный и сообщает о goals', async () => {
+  it('delete: цели удаляются с профилем, чужие остаются', async () => {
+    const { db, service } = setup();
+    const a = await service.create('A');
+    const b = await service.create('B');
+    await db.goals.add({
+      id: 'ga', profileId: a.id, title: 'Цель A', cat: 'training',
+      target: 10, unit: 'км', progress: 0,
+      created: 20000, deadline: 20100, status: 'active', linked: true, doneAt: 0, updatedAt: 0
+    });
+    await db.goals.add({
+      id: 'gb', profileId: b.id, title: 'Цель B', cat: 'reading',
+      target: 5, unit: 'книг', progress: 0,
+      created: 20000, deadline: 20100, status: 'active', linked: true, doneAt: 0, updatedAt: 0
+    });
+    const r = await service.delete(b.id, true);
+    expect(r.purgedTables).toContain('goals');
+    expect(r.warnings).toEqual([]);
+    expect((await db.goals.toArray()).map((g) => g.id)).toEqual(['ga']);
+    await db.delete();
+  });
+
+  it('delete: последний профиль снимает активный, предупреждений нет', async () => {
     const { db, service } = setup();
     const a = await service.create('A');
     const b = await service.create('B');
     await service.switch(b.id);
     const r = await service.delete(a.id, true);
-    expect(r.warnings.length).toBe(1);
-    expect(r.warnings[0]).toContain('goals');
+    expect(r.warnings).toEqual([]);
     await service.delete(b.id, true);
     expect(await service.getActiveProfileId()).toBeNull();
     await db.delete();

@@ -16,11 +16,9 @@ import type { DemoResetResult, ProfileDeletionResult, ProfileServiceDeps } from 
 const ACTIVE_KEY = 'activeProfileId';
 
 export const PROFILE_SCOPED_TABLES = [
-  'tasks', 'habits', 'habitLogs', 'categories', 'quests', 'journalEntries',
+  'tasks', 'habits', 'habitLogs', 'categories', 'quests', 'goals', 'journalEntries',
   'userAchievements', 'progressEvents', 'media', 'pomodoroSessions', 'settings', 'syncQueue'
 ];
-
-const GOAL_WARNING = 'goals пропущены: доменная модель Goal пока без profileId (долг VQ-006b)';
 
 export class ProfileService {
   constructor(private readonly deps: ProfileServiceDeps) {}
@@ -126,6 +124,7 @@ export class ProfileService {
     await this.db.habitLogs.where('profileId').equals(id).delete();
     await this.db.categories.where('profileId').equals(id).delete();
     await this.db.quests.where('profileId').equals(id).delete();
+    await this.db.goals.where('profileId').equals(id).delete();
     await this.db.journalEntries.where('profileId').equals(id).delete();
     await this.db.userAchievements.where('profileId').equals(id).delete();
     await this.db.progressEvents.where('profileId').equals(id).delete();
@@ -142,7 +141,7 @@ export class ProfileService {
 
     await this.db.transaction('rw', [
       this.db.profiles, this.db.tasks, this.db.habits, this.db.habitLogs,
-      this.db.categories, this.db.quests, this.db.journalEntries,
+      this.db.categories, this.db.quests, this.db.goals, this.db.journalEntries,
       this.db.userAchievements, this.db.progressEvents, this.db.media,
       this.db.pomodoroSessions, this.db.settings, this.db.syncQueue, this.db.metadata
     ], async () => {
@@ -157,7 +156,7 @@ export class ProfileService {
       profileId: id,
       deleted: true,
       purgedTables: PROFILE_SCOPED_TABLES.slice(),
-      warnings: [GOAL_WARNING],
+      warnings: [],
       activeProfileId: await this.getActiveProfileId()
     };
   }
@@ -170,7 +169,7 @@ export class ProfileService {
     const categories = seedSystemCategories(id, this.now());
     await this.db.transaction('rw', [
       this.db.tasks, this.db.habits, this.db.habitLogs, this.db.categories,
-      this.db.quests, this.db.journalEntries, this.db.userAchievements,
+      this.db.quests, this.db.goals, this.db.journalEntries, this.db.userAchievements,
       this.db.progressEvents, this.db.media, this.db.pomodoroSessions,
       this.db.settings, this.db.syncQueue
     ], async () => {

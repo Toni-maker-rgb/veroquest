@@ -25,7 +25,7 @@ describe('repositories extended', () => {
       status: 'active', difficulty: 2, rewardXp: 50,
       createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
       steps: [],
-      autoComplete: false,
+      autoComplete: false
     };
     await repo.add(quest);
     const active = await repo.getByProfileIdAndStatus('p1', 'active');
@@ -35,28 +35,28 @@ describe('repositories extended', () => {
     await db.delete();
   });
 
-  it('GoalRepository: CRUD', async () => {
+  it('GoalRepository: CRUD и изоляция по профилю', async () => {
     const db = createDB(uniqueName());
     const repo = new GoalRepository(db);
     const goal: Goal = {
       id: 'g1',
+      profileId: 'p1',
       title: 'Цель',
       cat: 'training',
       target: 100,
       unit: 'км',
       progress: 0,
-      created: 1767225600000,
-      deadline: 1798761600000,
+      created: 20000,
+      deadline: 20120,
       status: 'active',
       linked: false,
       doneAt: 0,
-      updatedAt: 1767225600000,
+      updatedAt: 1767225600000
     };
     await repo.add(goal);
-    const read = await repo.getById('g1');
-    expect(read?.title).toBe('Цель');
-    expect(read?.status).toBe('active');
-    expect(await repo.exists('g1')).toBe(true);
+    expect((await repo.getById('g1'))?.title).toBe('Цель');
+    expect((await repo.getByProfileId('p1')).length).toBe(1);
+    expect((await repo.getByProfileId('p2')).length).toBe(0);
     await db.delete();
   });
 
@@ -66,13 +66,13 @@ describe('repositories extended', () => {
     const active: Category = {
       id: 'c1', profileId: 'p1', title: 'Работа',
       isSystem: false,
-      createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+      createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z'
     };
     const archived: Category = {
       id: 'c2', profileId: 'p1', title: 'Старая',
       isSystem: false,
       createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
-      archivedAt: '2026-01-02T00:00:00Z',
+      archivedAt: '2026-01-02T00:00:00Z'
     };
     await repo.add(active);
     await repo.add(archived);
@@ -89,7 +89,7 @@ describe('repositories extended', () => {
       id: 'j1', profileId: 'p1', text: 'Заметка',
       localDate: '2026-01-15',
       createdAt: '2026-01-15T10:00:00Z', updatedAt: '2026-01-15T10:00:00Z',
-      mediaIds: [], links: [],
+      mediaIds: [], links: []
     };
     await repo.add(entry);
     const found = await repo.getByProfileIdAndDate('p1', '2026-01-15');
@@ -104,7 +104,7 @@ describe('repositories extended', () => {
     const repo = new UserAchievementRepository(db);
     await repo.add({
       id: 'ua1', profileId: 'p1',
-      achievementCode: 'first-step', unlockedAt: '2026-01-01T00:00:00Z',
+      achievementCode: 'first-step', unlockedAt: '2026-01-01T00:00:00Z'
     });
     const found = await repo.getByProfileIdAndCode('p1', 'first-step');
     expect(found?.id).toBe('ua1');
@@ -118,7 +118,7 @@ describe('repositories extended', () => {
     const repo = new SettingsRepository(db);
     await repo.add({
       id: 's1', profileId: 'p1', key: 'theme',
-      value: '"dark"', updatedAt: '2026-01-01T00:00:00Z',
+      value: '"dark"', updatedAt: '2026-01-01T00:00:00Z'
     });
     const found = await repo.getByProfileIdAndKey('p1', 'theme');
     expect(found?.value).toBe('"dark"');

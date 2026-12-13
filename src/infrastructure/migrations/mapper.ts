@@ -54,6 +54,7 @@ export function mapLegacyToGoals(state: LegacyAppState, profileId: string, nowIS
       const cat: GoalCategory = isGoalCat(g.cat) ? g.cat : 'life';
       return {
         id,
+        profileId,
         title: g.title && g.title.trim() ? g.title.trim() : 'Цель ' + (i + 1),
         cat,
         target: Number.isFinite(g.target) && (g.target as number) >= 1 ? (g.target as number) : 1,

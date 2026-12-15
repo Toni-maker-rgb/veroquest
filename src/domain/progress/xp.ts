@@ -40,3 +40,9 @@ export function taskXp(difficulty: number): number {
 export function habitXp(): number {
   return 10;
 }
+
+/** XP за завершённую фокус-сессию: 1 XP за минуту, минимум 5. Версия алгоритма 1. */
+export function focusXp(actualSeconds: number): number {
+  const minutes = Math.floor(Math.max(0, actualSeconds) / 60);
+  return Math.max(5, minutes);
+}

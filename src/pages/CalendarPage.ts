@@ -1,20 +1,169 @@
 import type { AppContext } from '../app/bootstrap';
-import { buildDashboard } from '../application/queries/dashboard-query';
-import { clear, el, showError } from '../features/ui/dom';
+import type { MonthGrid, DaySummary } from '../domain/calendar/types';
+import { clear, el, button, showError } from '../features/ui/dom';
 import { L } from '../features/ui/labels';
 
-export async function renderCalendarPage(container: HTMLElement, ctx: AppContext): Promise<void> {
+const MONTH_NAMES = [
+  '\u042F\u043D\u0432\u0430\u0440\u044C', '\u0424\u0435\u0432\u0440\u0430\u043B\u044C', '\u041C\u0430\u0440\u0442',
+  '\u0410\u043F\u0440\u0435\u043B\u044C', '\u041C\u0430\u0439', '\u0418\u044E\u043D\u044C',
+  '\u0418\u044E\u043B\u044C', '\u0410\u0432\u0433\u0443\u0441\u0442', '\u0421\u0435\u043D\u0442\u044F\u0431\u0440\u044C',
+  '\u041E\u043A\u0442\u044F\u0431\u0440\u044C', '\u041D\u043E\u044F\u0431\u0440\u044C', '\u0414\u0435\u043A\u0430\u0431\u0440\u044C'
+];
+const WEEKDAYS_SUN = ['\u0412\u0441', '\u041F\u043D', '\u0412\u0442', '\u0421\u0440', '\u0427\u0442', '\u041F\u0442', '\u0421\u0431'];
+const WEEKDAYS_MON = ['\u041F\u043D', '\u0412\u0442', '\u0421\u0440', '\u0427\u0442', '\u041F\u0442', '\u0421\u0431', '\u0412\u0441'];
+
+interface CalendarState {
+  year: number;
+  month: number;
+  selectedDate: string | null;
+}
+
+function makeDot(kind: string): HTMLElement {
+  const d = el('span', 'cal-dot ' + kind);
+  return d;
+}
+
+async function renderDetail(
+  container: HTMLElement, ctx: AppContext, date: string
+): Promise<void> {
   clear(container);
   try {
-    const view = await buildDashboard(ctx.db, ctx.profileId, ctx.nowISO());
-    container.append(el('h1', undefined, L.calendar));
-    container.append(el('p', 'empty', view.localDate));
-    const stats = el('div', 'stats');
-    stats.append(
-      el('span', undefined, L.tasks + ': ' + view.totals.tasksDoneToday + '/' + view.totals.tasksActive),
-      el('span', undefined, L.habits + ': ' + view.totals.habitsDoneToday + '/' + view.totals.habitsScheduled)
-    );
-    container.append(stats);
+    const view = await ctx.calendar.getDayView(ctx.profileId, date);
+    const box = el('div', 'cal-detail');
+    box.append(el('h3', undefined, date));
+
+    if (view.summary.total === 0) {
+      box.append(el('p', 'empty', '\u041D\u0435\u0442 \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0441\u0442\u0438'));
+      container.append(box);
+      return;
+    }
+
+    if (view.tasks.length > 0) {
+      box.append(el('strong', undefined, L.tasks + ': ' + view.tasks.length));
+      const ul = document.createElement('ul');
+      for (const t of view.tasks) {
+        const li = document.createElement('li');
+        li.textContent = t.title;
+        ul.append(li);
+      }
+      box.append(ul);
+    }
+
+    if (view.habits.length > 0) {
+      box.append(el('strong', undefined, L.habits + ': ' + view.habits.length));
+      const ul = document.createElement('ul');
+      for (const h of view.habits) {
+        const li = document.createElement('li');
+        li.textContent = h.title;
+        ul.append(li);
+      }
+      box.append(ul);
+    }
+
+    if (view.journal.length > 0) {
+      box.append(el('strong', undefined, L.journal + ': ' + view.journal.length));
+      const ul = document.createElement('ul');
+      for (const j of view.journal) {
+        const li = document.createElement('li');
+        li.textContent = j.text.slice(0, 80);
+        ul.append(li);
+      }
+      box.append(ul);
+    }
+
+    container.append(box);
+  } catch (err) {
+    showError(container, L.loadError, err);
+  }
+}
+
+async function renderMonth(
+  container: HTMLElement, ctx: AppContext, state: CalendarState, detailContainer: HTMLElement
+): Promise<void> {
+  const gridWrap = container.querySelector('.cal-grid');
+  if (gridWrap) gridWrap.remove();
+
+  try {
+    const view = await ctx.calendar.getMonthView(ctx.profileId, state.year, state.month);
+    const grid = view.grid;
+    const days = view.days;
+    const weekStartsOn = grid.weekStartsOn;
+    const weekdays = weekStartsOn === 1 ? WEEKDAYS_MON : WEEKDAYS_SUN;
+
+    const calGrid = el('div', 'cal-grid');
+
+    for (const wd of weekdays) {
+      calGrid.append(el('div', 'cal-header', wd));
+    }
+
+    for (const cell of grid.cells) {
+      const cellEl = el('div', 'cal-cell');
+      if (!cell.isCurrentMonth) cellEl.classList.add('outside');
+      if (cell.isToday) cellEl.classList.add('today');
+      if (state.selectedDate === cell.localDate) cellEl.classList.add('selected');
+
+      const dayLabel = el('div', 'cal-day', String(cell.day));
+      cellEl.append(dayLabel);
+
+      const summary = days.get(cell.localDate);
+      if (summary && summary.hasActivity) {
+        const dots = el('div', 'cal-dots');
+        if (summary.tasks > 0) dots.append(makeDot('task'));
+        if (summary.habits > 0) dots.append(makeDot('habit'));
+        if (summary.quests > 0) dots.append(makeDot('quest'));
+        if (summary.journalEntries > 0) dots.append(makeDot('journal'));
+        cellEl.append(dots);
+      }
+
+      cellEl.addEventListener('click', () => {
+        state.selectedDate = cell.localDate;
+        void renderDetail(detailContainer, ctx, cell.localDate);
+        void renderMonth(container, ctx, state, detailContainer);
+      });
+
+      calGrid.append(cellEl);
+    }
+
+    container.append(calGrid);
+
+    const monthLabel = container.querySelector('.month-label');
+    if (monthLabel) {
+      monthLabel.textContent = MONTH_NAMES[state.month] + ' ' + state.year;
+    }
+  } catch (err) {
+    showError(container, L.loadError, err);
+  }
+}
+
+export async function renderCalendarPage(
+  container: HTMLElement, ctx: AppContext, rerender: () => void
+): Promise<void> {
+  clear(container);
+  try {
+    const now = new Date(ctx.nowISO());
+    const state: CalendarState = { year: now.getFullYear(), month: now.getMonth(), selectedDate: null };
+
+    const nav = el('div', 'cal-nav');
+    const prevBtn = button('\u2190', 'act', () => {
+      state.month--;
+      if (state.month < 0) { state.month = 11; state.year--; }
+      state.selectedDate = null;
+      void renderMonth(container, ctx, state, detailContainer);
+    });
+    const nextBtn = button('\u2192', 'act', () => {
+      state.month++;
+      if (state.month > 11) { state.month = 0; state.year++; }
+      state.selectedDate = null;
+      void renderMonth(container, ctx, state, detailContainer);
+    });
+    const label = el('span', 'month-label', MONTH_NAMES[state.month] + ' ' + state.year);
+    nav.append(prevBtn, label, nextBtn);
+    container.append(nav);
+
+    const detailContainer = el('div');
+    container.append(detailContainer);
+
+    await renderMonth(container, ctx, state, detailContainer);
   } catch (err) {
     showError(container, L.loadError, err);
   }

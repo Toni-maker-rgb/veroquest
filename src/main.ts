@@ -1,5 +1,6 @@
 import './features/ui/ui.css';
 import './features/ui/journal.css';
+import './features/ui/calendar.css';
 import { bootstrap, type AppContext } from './app/bootstrap';
 import { getCurrentRoute } from './router';
 import { renderNavBar } from './components/NavBar';
@@ -55,7 +56,7 @@ async function renderApp(): Promise<void> {
       await renderJournalPage(page, ctx, rerender);
       break;
     case 'calendar':
-      await renderCalendarPage(page, ctx);
+      await renderCalendarPage(page, ctx, rerender);
       break;
     default:
       await renderDashboardPage(page, ctx, rerender);

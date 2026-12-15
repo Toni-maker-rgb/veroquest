@@ -1,50 +1,55 @@
+import './features/ui/ui.css';
+import { bootstrap, type AppContext } from './app/bootstrap';
 import { getCurrentRoute } from './router';
 import { renderNavBar } from './components/NavBar';
 import { renderDashboardPage } from './pages/DashboardPage';
-import { renderCalendarPage } from './pages/CalendarPage';
 import { renderTasksPage } from './pages/TasksPage';
+import { clear, el, showError } from './features/ui/dom';
+import { L } from './features/ui/labels';
 
 function renderStub(container: HTMLElement, title: string): void {
-  container.textContent = '';
-  const h = document.createElement('h1');
-  h.textContent = title;
-  const p = document.createElement('p');
-  p.textContent = title + ' — data wiring comes in a later package.';
-  container.append(h, p);
+  clear(container);
+  container.append(el('h1', undefined, title), el('p', 'empty', title + ' - wiring in a later package.'));
 }
 
-function renderApp(): void {
+async function renderApp(): Promise<void> {
   const app = document.getElementById('app');
   if (!app) return;
+  clear(app);
 
-  app.textContent = '';
+  let ctx: AppContext;
+  try {
+    ctx = await bootstrap();
+  } catch (err) {
+    showError(app, L.loadError, err);
+    return;
+  }
 
-  const navbarContainer = document.createElement('div');
-  navbarContainer.id = 'navbar';
-  const pageContainer = document.createElement('div');
-  pageContainer.id = 'page';
-  app.append(navbarContainer, pageContainer);
+  const nav = el('div');
+  nav.id = 'navbar';
+  const page = el('div');
+  page.id = 'page';
+  app.append(nav, page);
 
-  renderNavBar(navbarContainer);
-
+  renderNavBar(nav);
   const route = getCurrentRoute();
-  document.title = 'Veroquest · ' + route.title;
+  document.title = 'Veroquest - ' + route.title;
+
+  const rerender = (): void => { void renderApp(); };
 
   switch (route.name) {
-    case 'calendar':
-      renderCalendarPage(pageContainer);
-      break;
     case 'tasks':
-      renderTasksPage(pageContainer);
+      await renderTasksPage(page, ctx, rerender);
       break;
+    case 'calendar':
     case 'habits':
     case 'goals':
-      renderStub(pageContainer, route.title);
+      renderStub(page, route.title);
       break;
     default:
-      renderDashboardPage(pageContainer);
+      await renderDashboardPage(page, ctx, rerender);
   }
 }
 
-window.addEventListener('popstate', renderApp);
-renderApp();
+window.addEventListener('popstate', () => { void renderApp(); });
+void renderApp();

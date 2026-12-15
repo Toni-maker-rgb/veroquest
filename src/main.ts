@@ -12,6 +12,7 @@ import { renderGoalsPage } from './pages/GoalsPage';
 import { renderCalendarPage } from './pages/CalendarPage';
 import { renderQuestsPage } from './pages/QuestsPage';
 import { renderJournalPage } from './pages/JournalPage';
+import { renderSettingsPage } from './pages/SettingsPage';
 import { clear, el, showError } from './features/ui/dom';
 import { L } from './features/ui/labels';
 
@@ -58,6 +59,9 @@ async function renderApp(): Promise<void> {
       break;
     case 'calendar':
       await renderCalendarPage(page, ctx, rerender);
+      break;
+    case 'settings':
+      await renderSettingsPage(page, ctx);
       break;
     default:
       await renderDashboardPage(page, ctx, rerender);

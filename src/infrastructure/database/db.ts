@@ -17,6 +17,7 @@ export interface MediaRecord {
   size: number;
   createdAt: string;
   data: Uint8Array;
+  fileName?: string;
 }
 
 export interface PomodoroSessionRecord {

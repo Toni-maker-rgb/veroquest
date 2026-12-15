@@ -3,6 +3,7 @@ import { ProfileService } from '../application/profile/profile-service';
 import { TaskService } from '../application/task/task-service';
 import { HabitService } from '../application/habit/habit-service';
 import { GoalService } from '../application/goal/goal-service';
+import { QuestService } from '../application/quest/quest-service';
 import { L } from '../features/ui/labels';
 
 export interface AppContext {
@@ -12,6 +13,7 @@ export interface AppContext {
   tasks: TaskService;
   habits: HabitService;
   goals: GoalService;
+  quests: QuestService;
   nowISO: () => string;
   newId: () => string;
 }
@@ -29,6 +31,7 @@ export async function bootstrap(): Promise<AppContext> {
   const tasks = new TaskService({ db, nowISO, newId });
   const habits = new HabitService({ db, nowISO, newId });
   const goals = new GoalService({ db, nowISO, newId });
+  const quests = new QuestService({ db, nowISO, newId });
 
   let profileId = await profiles.getActiveProfileId();
   if (!profileId || !(await db.profiles.get(profileId))) {
@@ -41,7 +44,7 @@ export async function bootstrap(): Promise<AppContext> {
     }
   }
 
-  ctx = { db, profileId, profiles, tasks, habits, goals, nowISO, newId };
+  ctx = { db, profileId, profiles, tasks, habits, goals, quests, nowISO, newId };
   return ctx;
 }
 

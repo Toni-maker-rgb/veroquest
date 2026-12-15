@@ -4,6 +4,119 @@ import { formatIndexValue, formatLevelBar, formatStreak, habitBadges, taskBadges
 import { badge, badgeKind, button, clear, el, showError } from '../features/ui/dom';
 import { L } from '../features/ui/labels';
 
+function formatTime(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function playBeep(): void {
+  try {
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 800;
+    gain.gain.value = 0.3;
+    osc.start();
+    setTimeout(() => {
+      osc.stop();
+      ctx.close();
+    }, 200);
+  } catch {
+    /* ignore audio errors */
+  }
+}
+
+async function renderPomodoroWidget(
+  container: HTMLElement, ctx: AppContext, rerender: () => void
+): Promise<void> {
+  const widget = el('div', 'pomodoro-widget');
+  widget.append(el('h3', undefined, L.pomodoro));
+
+  const active = await ctx.pomodoro.getActive(ctx.profileId);
+  const timer = await ctx.pomodoro.getTimer(ctx.profileId);
+  const stats = await ctx.pomodoro.stats(ctx.profileId);
+
+  if (active && timer) {
+    const modeLabel = active.mode === 'focus'
+      ? L.pomodoroFocus
+      : active.mode === 'short-break'
+      ? L.pomodoroShortBreak
+      : L.pomodoroLongBreak;
+
+    widget.append(el('div', 'mode-label', modeLabel));
+
+    const timeDisplay = el('div', 'timer-display', formatTime(timer.remaining));
+    widget.append(timeDisplay);
+
+    const barWrap = el('div', 'timer-bar');
+    const barFill = el('div', 'timer-bar-fill');
+    barFill.style.width = timer.progressPercent + '%';
+    barWrap.append(barFill);
+    widget.append(barWrap);
+
+    const controls = el('div', 'controls');
+
+    if (timer.running) {
+      controls.append(button(L.pomodoroStop, 'act', () => {
+        void ctx.pomodoro.interrupt(ctx.profileId).then(rerender);
+      }));
+    } else {
+      controls.append(button(L.pomodoroComplete, 'act', () => {
+        void ctx.pomodoro.complete(ctx.profileId).then(() => {
+          playBeep();
+          rerender();
+        });
+      }));
+    }
+
+    widget.append(controls);
+
+    const interval = setInterval(async () => {
+      const freshTimer = await ctx.pomodoro.getTimer(ctx.profileId);
+      if (!freshTimer) {
+        clearInterval(interval);
+        return;
+      }
+      timeDisplay.textContent = formatTime(freshTimer.remaining);
+      barFill.style.width = freshTimer.progressPercent + '%';
+
+      if (freshTimer.remaining === 0) {
+        clearInterval(interval);
+        playBeep();
+        await ctx.pomodoro.tick(ctx.profileId);
+        rerender();
+      }
+    }, 1000);
+  } else {
+    widget.append(el('div', 'mode-label', L.pomodoroFocus));
+    widget.append(el('div', 'timer-display', '25:00'));
+
+    const barWrap = el('div', 'timer-bar');
+    const barFill = el('div', 'timer-bar-fill');
+    barFill.style.width = '0%';
+    barWrap.append(barFill);
+    widget.append(barWrap);
+
+    const controls = el('div', 'controls');
+    controls.append(button(L.pomodoroStart, 'act', () => {
+      void ctx.pomodoro.start(ctx.profileId, 'focus').then(rerender);
+    }));
+    widget.append(controls);
+  }
+
+  const statsRow = el('div', 'stats');
+  statsRow.append(
+    el('span', undefined, L.pomodoroSessions + ': ' + stats.sessions),
+    el('span', undefined, L.pomodoroMinutes + ': ' + stats.minutes)
+  );
+  widget.append(statsRow);
+
+  container.append(widget);
+}
+
 export async function renderDashboardPage(
   container: HTMLElement, ctx: AppContext, rerender: () => void
 ): Promise<void> {
@@ -28,6 +141,8 @@ export async function renderDashboardPage(
     barWrap.append(bar);
     head.append(barWrap);
     container.append(head);
+
+    await renderPomodoroWidget(container, ctx, rerender);
 
     container.append(el('h2', undefined, L.tasks + ' (' + view.totals.tasksActive + ' ' + L.active + ')'));
     if (view.tasks.length === 0) {

@@ -1,6 +1,7 @@
 import './features/ui/ui.css';
 import './features/ui/journal.css';
 import './features/ui/calendar.css';
+import './features/ui/pomodoro.css';
 import { bootstrap, type AppContext } from './app/bootstrap';
 import { getCurrentRoute } from './router';
 import { renderNavBar } from './components/NavBar';

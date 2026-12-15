@@ -1,0 +1,51 @@
+.pomodoro-widget {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+.pomodoro-widget h3 {
+  font-size: 0.9rem;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.pomodoro-widget .timer-display {
+  font-size: 2.5rem;
+  font-weight: 700;
+  text-align: center;
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+.pomodoro-widget .timer-bar {
+  background: var(--border);
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+  margin: 8px 0 12px;
+}
+.pomodoro-widget .timer-bar-fill {
+  background: var(--accent);
+  height: 100%;
+  transition: width 0.3s;
+}
+.pomodoro-widget .mode-label {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.pomodoro-widget .controls {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.pomodoro-widget .stats {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 12px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}

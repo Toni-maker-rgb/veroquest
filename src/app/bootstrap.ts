@@ -6,6 +6,7 @@ import { GoalService } from '../application/goal/goal-service';
 import { QuestService } from '../application/quest/quest-service';
 import { MediaService } from '../application/media/media-service';
 import { CalendarService } from '../application/calendar/calendar-service';
+import { PomodoroService } from '../application/pomodoro/pomodoro-service';
 import { L } from '../features/ui/labels';
 
 export interface AppContext {
@@ -18,6 +19,7 @@ export interface AppContext {
   quests: QuestService;
   media: MediaService;
   calendar: CalendarService;
+  pomodoro: PomodoroService;
   nowISO: () => string;
   newId: () => string;
 }
@@ -38,6 +40,7 @@ export async function bootstrap(): Promise<AppContext> {
   const quests = new QuestService({ db, nowISO, newId });
   const media = new MediaService({ db, nowISO, newId });
   const calendar = new CalendarService({ db, nowISO });
+  const pomodoro = new PomodoroService({ db, nowISO, newId });
 
   let profileId = await profiles.getActiveProfileId();
   if (!profileId || !(await db.profiles.get(profileId))) {
@@ -50,7 +53,7 @@ export async function bootstrap(): Promise<AppContext> {
     }
   }
 
-  ctx = { db, profileId, profiles, tasks, habits, goals, quests, media, calendar, nowISO, newId };
+  ctx = { db, profileId, profiles, tasks, habits, goals, quests, media, calendar, pomodoro, nowISO, newId };
   return ctx;
 }
 

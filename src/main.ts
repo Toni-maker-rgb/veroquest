@@ -4,13 +4,11 @@ import { getCurrentRoute } from './router';
 import { renderNavBar } from './components/NavBar';
 import { renderDashboardPage } from './pages/DashboardPage';
 import { renderTasksPage } from './pages/TasksPage';
+import { renderHabitsPage } from './pages/HabitsPage';
+import { renderGoalsPage } from './pages/GoalsPage';
+import { renderCalendarPage } from './pages/CalendarPage';
 import { clear, el, showError } from './features/ui/dom';
 import { L } from './features/ui/labels';
-
-function renderStub(container: HTMLElement, title: string): void {
-  clear(container);
-  container.append(el('h1', undefined, title), el('p', 'empty', title + ' - wiring in a later package.'));
-}
 
 async function renderApp(): Promise<void> {
   const app = document.getElementById('app');
@@ -41,10 +39,14 @@ async function renderApp(): Promise<void> {
     case 'tasks':
       await renderTasksPage(page, ctx, rerender);
       break;
-    case 'calendar':
     case 'habits':
+      await renderHabitsPage(page, ctx, rerender);
+      break;
     case 'goals':
-      renderStub(page, route.title);
+      await renderGoalsPage(page, ctx, rerender);
+      break;
+    case 'calendar':
+      await renderCalendarPage(page, ctx);
       break;
     default:
       await renderDashboardPage(page, ctx, rerender);

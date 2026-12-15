@@ -2,6 +2,7 @@ import { createDB, type VeroquestDB } from '../infrastructure/database/db';
 import { ProfileService } from '../application/profile/profile-service';
 import { TaskService } from '../application/task/task-service';
 import { HabitService } from '../application/habit/habit-service';
+import { GoalService } from '../application/goal/goal-service';
 import { L } from '../features/ui/labels';
 
 export interface AppContext {
@@ -10,6 +11,7 @@ export interface AppContext {
   profiles: ProfileService;
   tasks: TaskService;
   habits: HabitService;
+  goals: GoalService;
   nowISO: () => string;
   newId: () => string;
 }
@@ -26,6 +28,7 @@ export async function bootstrap(): Promise<AppContext> {
   const profiles = new ProfileService({ db, nowISO, newId });
   const tasks = new TaskService({ db, nowISO, newId });
   const habits = new HabitService({ db, nowISO, newId });
+  const goals = new GoalService({ db, nowISO, newId });
 
   let profileId = await profiles.getActiveProfileId();
   if (!profileId || !(await db.profiles.get(profileId))) {
@@ -38,7 +41,7 @@ export async function bootstrap(): Promise<AppContext> {
     }
   }
 
-  ctx = { db, profileId, profiles, tasks, habits, nowISO, newId };
+  ctx = { db, profileId, profiles, tasks, habits, goals, nowISO, newId };
   return ctx;
 }
 

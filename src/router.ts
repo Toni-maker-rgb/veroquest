@@ -1,17 +1,13 @@
 export type RouteName = 'dashboard' | 'calendar' | 'tasks' | 'habits' | 'goals';
 
-export interface Route {
-  name: RouteName;
-  path: string;
-  title: string;
-}
+export interface Route { name: RouteName; path: string; title: string }
 
 export const routes: Route[] = [
-  { name: 'dashboard', path: '/', title: 'Главная' },
-  { name: 'calendar', path: '/calendar', title: 'Календарь' },
-  { name: 'tasks', path: '/tasks', title: 'Задачи' },
-  { name: 'habits', path: '/habits', title: 'Привычки' },
-  { name: 'goals', path: '/goals', title: 'Цели' }
+  { name: 'dashboard', path: '/', title: '\u0413\u043B\u0430\u0432\u043D\u0430\u044F' },
+  { name: 'tasks', path: '/tasks', title: '\u0417\u0430\u0434\u0430\u0447\u0438' },
+  { name: 'habits', path: '/habits', title: '\u041F\u0440\u0438\u0432\u044B\u0447\u043A\u0438' },
+  { name: 'goals', path: '/goals', title: '\u0426\u0435\u043B\u0438' },
+  { name: 'calendar', path: '/calendar', title: '\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C' }
 ];
 
 export function getCurrentRoute(): Route {

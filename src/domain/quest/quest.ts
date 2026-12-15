@@ -145,7 +145,11 @@ export const QUEST_TEMPLATES: QuestTemplate[] = [
     description: 'Три шага входа в ритм',
     difficulty: 1,
     rewardXp: 60,
-    steps: [{ title: 'Завести профиль' }, { title: 'Выполнить первое задание' }, { title: 'Отметить привычку' }]
+    steps: [
+      { title: 'Завести профиль' },
+      { title: 'Выполнить первое задание' },
+      { title: 'Отметить привычку' }
+    ]
   },
   {
     id: 'tpl-deep-work',
@@ -153,7 +157,11 @@ export const QUEST_TEMPLATES: QuestTemplate[] = [
     description: 'Три фокус-сессии по 25 минут',
     difficulty: 3,
     rewardXp: 120,
-    steps: [{ title: 'Сессия 1' }, { title: 'Сессия 2' }, { title: 'Сессия 3' }]
+    steps: [
+      { title: 'Сессия 1' },
+      { title: 'Сессия 2' },
+      { title: 'Сессия 3' }
+    ]
   }
 ];
 

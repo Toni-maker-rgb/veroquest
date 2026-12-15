@@ -1,4 +1,4 @@
-export type RouteName = 'dashboard' | 'calendar' | 'tasks' | 'habits' | 'goals' | 'quests';
+export type RouteName = 'dashboard' | 'calendar' | 'tasks' | 'habits' | 'goals' | 'quests' | 'journal';
 
 export interface Route { name: RouteName; path: string; title: string }
 
@@ -8,6 +8,7 @@ export const routes: Route[] = [
   { name: 'habits', path: '/habits', title: '\u041F\u0440\u0438\u0432\u044B\u0447\u043A\u0438' },
   { name: 'goals', path: '/goals', title: '\u0426\u0435\u043B\u0438' },
   { name: 'quests', path: '/quests', title: '\u041A\u0432\u0435\u0441\u0442\u044B' },
+  { name: 'journal', path: '/journal', title: '\u0414\u043D\u0435\u0432\u043D\u0438\u043A' },
   { name: 'calendar', path: '/calendar', title: '\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C' }
 ];
 

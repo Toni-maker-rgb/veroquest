@@ -1,4 +1,5 @@
 import './features/ui/ui.css';
+import './features/ui/journal.css';
 import { bootstrap, type AppContext } from './app/bootstrap';
 import { getCurrentRoute } from './router';
 import { renderNavBar } from './components/NavBar';
@@ -8,6 +9,7 @@ import { renderHabitsPage } from './pages/HabitsPage';
 import { renderGoalsPage } from './pages/GoalsPage';
 import { renderCalendarPage } from './pages/CalendarPage';
 import { renderQuestsPage } from './pages/QuestsPage';
+import { renderJournalPage } from './pages/JournalPage';
 import { clear, el, showError } from './features/ui/dom';
 import { L } from './features/ui/labels';
 
@@ -48,6 +50,9 @@ async function renderApp(): Promise<void> {
       break;
     case 'quests':
       await renderQuestsPage(page, ctx, rerender);
+      break;
+    case 'journal':
+      await renderJournalPage(page, ctx, rerender);
       break;
     case 'calendar':
       await renderCalendarPage(page, ctx);

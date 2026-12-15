@@ -1,8 +1,8 @@
 export function renderTasksPage(container: HTMLElement): void {
-  container.innerHTML = `
-    <div style="padding: 2rem;">
-      <h1>Задачи</h1>
-      <p>Здесь будет список задач.</p>
-    </div>
-  `;
+  container.textContent = '';
+  const h = document.createElement('h1');
+  h.textContent = 'Задачи';
+  const p = document.createElement('p');
+  p.textContent = 'Список задач подключается в отдельном пакете.';
+  container.append(h, p);
 }

@@ -1,8 +1,8 @@
 export function renderCalendarPage(container: HTMLElement): void {
-  container.innerHTML = `
-    <div style="padding: 2rem;">
-      <h1>Календарь</h1>
-      <p>Здесь будет календарь с задачами и привычками.</p>
-    </div>
-  `;
+  container.textContent = '';
+  const h = document.createElement('h1');
+  h.textContent = 'Календарь';
+  const p = document.createElement('p');
+  p.textContent = 'Сетка месяца подключается в отдельном пакете.';
+  container.append(h, p);
 }

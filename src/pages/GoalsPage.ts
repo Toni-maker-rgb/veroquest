@@ -36,9 +36,7 @@ export async function renderGoalsPage(
         title, target, unit: '', cat: 'life', deadline: today + 30, linked: false
       }).then(rerender);
     };
-    titleInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') submit();
-    });
+    titleInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
     addRow.append(titleInput, targetInput, button(L.add, 'act', submit));
     container.append(addRow);
 
@@ -69,12 +67,8 @@ export async function renderGoalsPage(
 
       if (overdue) row.append(el('span', 'badge overdue', L.overdue));
 
-      row.append(button(L.minus, 'act', () => {
-        void ctx.goals.addProgress(g.id, -1).then(rerender);
-      }));
-      row.append(button(L.plus, 'act', () => {
-        void ctx.goals.addProgress(g.id, 1).then(rerender);
-      }));
+      row.append(button(L.minus, 'act', () => { void ctx.goals.addProgress(g.id, -1).then(rerender); }));
+      row.append(button(L.plus, 'act', () => { void ctx.goals.addProgress(g.id, 1).then(rerender); }));
       list.append(row);
     }
     container.append(list);

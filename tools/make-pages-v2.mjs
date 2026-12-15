@@ -8,11 +8,9 @@ const files = {
   habits: '\\u041F\\u0440\\u0438\\u0432\\u044B\\u0447\\u043A\\u0438',
   goals: '\\u0426\\u0435\\u043B\\u0438',
   calendar: '\\u041A\\u0430\\u043B\\u0435\\u043D\\u0434\\u0430\\u0440\\u044C',
-  quests: '\\u041A\\u0432\\u0435\\u0441\\u0442\\u044B',
   add: '\\u0414\\u043E\\u0431\\u0430\\u0432\\u0438\\u0442\\u044C',
   complete: '\\u0412\\u044B\\u043F\\u043E\\u043B\\u043D\\u0438\\u0442\\u044C',
   undo: '\\u041E\\u0442\\u043C\\u0435\\u043D\\u0438\\u0442\\u044C',
-  delete: '\\u0423\\u0434\\u0430\\u043B\\u0438\\u0442\\u044C',
   plus: '+',
   minus: '\\u2212',
   taskPlaceholder: '\\u041D\\u0430\\u0437\\u0432\\u0430\\u043D\\u0438\\u0435 \\u0437\\u0430\\u0434\\u0430\\u0447\\u0438',
@@ -23,14 +21,62 @@ const files = {
   noGoals: '\\u041D\\u0435\\u0442 \\u0446\\u0435\\u043B\\u0435\\u0439',
   loadError: '\\u041E\\u0448\\u0438\\u0431\\u043A\\u0430 \\u0437\\u0430\\u0433\\u0440\\u0443\\u0437\\u043A\\u0438',
   active: '\\u0430\\u043A\\u0442\\u0438\\u0432\\u043D\\u044B\\u0445',
-  today: '\\u0441\\u0435\\u0433\\u043E\\u0434\\u043D\\u044F',
   streak: '\\u0441\\u0435\\u0440\\u0438\\u044F',
-  progress: '\\u043F\\u0440\\u043E\\u0433\\u0440\\u0435\\u0441\\u0441',
-  target: '\\u0446\\u0435\\u043B\\u044C',
-  deadline: '\\u0434\\u0435\\u0434\\u043B\\u0430\\u0439\\u043D',
-  overdue: '\\u043F\\u0440\\u043E\\u0441\\u0440\\u043E\\u0447\\u0435\\u043D\\u043E',
-  done: '\\u0432\\u044B\\u043F\\u043E\\u043B\\u043D\\u0435\\u043D\\u043E'
+  overdue: '\\u043F\\u0440\\u043E\\u0441\\u0440\\u043E\\u0447\\u0435\\u043D\\u043E'
 };
+`,
+
+'src/app/bootstrap.ts': `import { createDB, type VeroquestDB } from '../infrastructure/database/db';
+import { ProfileService } from '../application/profile/profile-service';
+import { TaskService } from '../application/task/task-service';
+import { HabitService } from '../application/habit/habit-service';
+import { GoalService } from '../application/goal/goal-service';
+import { L } from '../features/ui/labels';
+
+export interface AppContext {
+  db: VeroquestDB;
+  profileId: string;
+  profiles: ProfileService;
+  tasks: TaskService;
+  habits: HabitService;
+  goals: GoalService;
+  nowISO: () => string;
+  newId: () => string;
+}
+
+let ctx: AppContext | null = null;
+let counter = 0;
+
+const nowISO = (): string => new Date().toISOString();
+const newId = (): string => 'ui-' + Date.now().toString(36) + '-' + (counter++).toString(36);
+
+export async function bootstrap(): Promise<AppContext> {
+  if (ctx) return ctx;
+  const db = createDB();
+  const profiles = new ProfileService({ db, nowISO, newId });
+  const tasks = new TaskService({ db, nowISO, newId });
+  const habits = new HabitService({ db, nowISO, newId });
+  const goals = new GoalService({ db, nowISO, newId });
+
+  let profileId = await profiles.getActiveProfileId();
+  if (!profileId || !(await db.profiles.get(profileId))) {
+    const usable = (await profiles.list()).filter((p) => !p.archivedAt);
+    if (usable.length > 0) {
+      profileId = usable[0].id;
+      await profiles.switch(profileId);
+    } else {
+      profileId = (await profiles.create(L.hero)).id;
+    }
+  }
+
+  ctx = { db, profileId, profiles, tasks, habits, goals, nowISO, newId };
+  return ctx;
+}
+
+export function getContext(): AppContext {
+  if (!ctx) throw new Error('App is not bootstrapped');
+  return ctx;
+}
 `,
 
 'src/pages/HabitsPage.ts': `import type { AppContext } from '../app/bootstrap';
@@ -62,45 +108,33 @@ export async function renderHabitsPage(
       input.value = '';
       void ctx.habits.create(ctx.profileId, { title, frequency: { kind: 'daily' } }).then(rerender);
     };
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') submit();
-    });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
     addRow.append(input, button(L.add, 'act', submit));
     container.append(addRow);
 
-    if (habits.length === 0) {
+    const visible = habits.filter((h) => !h.archivedAt);
+    if (visible.length === 0) {
       container.append(el('p', 'empty', L.noHabits));
       return;
     }
 
     const list = el('ul', 'list');
-    for (const h of habits) {
-      if (h.archivedAt) continue;
+    for (const h of visible) {
       const scheduled = isScheduledOn(h.frequency, today);
       const st = habitStreak(logs, h, today);
       const doneCount = logs.filter((l) => l.habitId === h.id && l.localDate === today && l.status === 'completed').length;
       const doneToday = doneCount >= h.targetPerDay;
 
       const row = el('li', doneToday ? 'row done' : 'row');
-      const title = el('span', 'row-title', h.title);
-      row.append(title);
-
-      const streakEl = el('span', 'badge today', L.streak + ' ' + st.current);
-      row.append(streakEl);
-
-      if (h.targetPerDay > 1) {
-        row.append(el('span', 'badge', doneCount + '/' + h.targetPerDay));
-      }
+      row.append(el('span', 'row-title', h.title));
+      row.append(el('span', 'badge today', L.streak + ' ' + st.current));
+      if (h.targetPerDay > 1) row.append(el('span', 'badge', doneCount + '/' + h.targetPerDay));
 
       if (scheduled && !doneToday) {
-        row.append(button(L.complete, 'act', () => {
-          void ctx.habits.complete(h.id, today).then(rerender);
-        }));
+        row.append(button(L.complete, 'act', () => { void ctx.habits.complete(h.id, today).then(rerender); }));
       }
       if (doneCount > 0) {
-        row.append(button(L.undo, 'act', () => {
-          void ctx.habits.undo(h.id, today).then(rerender);
-        }));
+        row.append(button(L.undo, 'act', () => { void ctx.habits.undo(h.id, today).then(rerender); }));
       }
       list.append(row);
     }
@@ -113,9 +147,10 @@ export async function renderHabitsPage(
 
 'src/pages/GoalsPage.ts': `import type { AppContext } from '../app/bootstrap';
 import { isGoalOverdue } from '../domain/goal/goal';
-import { DAY } from '../shared/utils/time';
 import { button, clear, el, showError } from '../features/ui/dom';
 import { L } from '../features/ui/labels';
+
+const DAY_MS = 86400000;
 
 export async function renderGoalsPage(
   container: HTMLElement, ctx: AppContext, rerender: () => void
@@ -123,7 +158,7 @@ export async function renderGoalsPage(
   clear(container);
   try {
     const goals = await ctx.db.goals.where('profileId').equals(ctx.profileId).toArray();
-    const today = Math.floor(Date.parse(ctx.nowISO()) / DAY);
+    const today = Math.floor(Date.parse(ctx.nowISO()) / DAY_MS);
 
     container.append(el('h1', undefined, L.goals));
 
@@ -148,9 +183,7 @@ export async function renderGoalsPage(
         title, target, unit: '', cat: 'life', deadline: today + 30, linked: false
       }).then(rerender);
     };
-    titleInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') submit();
-    });
+    titleInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
     addRow.append(titleInput, targetInput, button(L.add, 'act', submit));
     container.append(addRow);
 
@@ -181,12 +214,8 @@ export async function renderGoalsPage(
 
       if (overdue) row.append(el('span', 'badge overdue', L.overdue));
 
-      row.append(button(L.minus, 'act', () => {
-        void ctx.goals.addProgress(g.id, -1).then(rerender);
-      }));
-      row.append(button(L.plus, 'act', () => {
-        void ctx.goals.addProgress(g.id, 1).then(rerender);
-      }));
+      row.append(button(L.minus, 'act', () => { void ctx.goals.addProgress(g.id, -1).then(rerender); }));
+      row.append(button(L.plus, 'act', () => { void ctx.goals.addProgress(g.id, 1).then(rerender); }));
       list.append(row);
     }
     container.append(list);
@@ -201,16 +230,12 @@ import { buildDashboard } from '../application/queries/dashboard-query';
 import { clear, el, showError } from '../features/ui/dom';
 import { L } from '../features/ui/labels';
 
-export async function renderCalendarPage(
-  container: HTMLElement, ctx: AppContext
-): Promise<void> {
+export async function renderCalendarPage(container: HTMLElement, ctx: AppContext): Promise<void> {
   clear(container);
   try {
     const view = await buildDashboard(ctx.db, ctx.profileId, ctx.nowISO());
-
     container.append(el('h1', undefined, L.calendar));
     container.append(el('p', 'empty', view.localDate));
-
     const stats = el('div', 'stats');
     stats.append(
       el('span', undefined, L.tasks + ': ' + view.totals.tasksDoneToday + '/' + view.totals.tasksActive),
@@ -220,29 +245,6 @@ export async function renderCalendarPage(
   } catch (err) {
     showError(container, L.loadError, err);
   }
-}
-`,
-
-'src/router.ts': `export type RouteName = 'dashboard' | 'calendar' | 'tasks' | 'habits' | 'goals';
-
-export interface Route { name: RouteName; path: string; title: string }
-
-export const routes: Route[] = [
-  { name: 'dashboard', path: '/', title: '\\u0413\\u043B\\u0430\\u0432\\u043D\\u0430\\u044F' },
-  { name: 'tasks', path: '/tasks', title: '\\u0417\\u0430\\u0434\\u0430\\u0447\\u0438' },
-  { name: 'habits', path: '/habits', title: '\\u041F\\u0440\\u0438\\u0432\\u044B\\u0447\\u043A\\u0438' },
-  { name: 'goals', path: '/goals', title: '\\u0426\\u0435\\u043B\\u0438' },
-  { name: 'calendar', path: '/calendar', title: '\\u041A\\u0430\\u043B\\u0435\\u043D\\u0434\\u0430\\u0440\\u044C' }
-];
-
-export function getCurrentRoute(): Route {
-  const path = window.location.pathname;
-  return routes.find((r) => r.path === path) || routes[0];
-}
-
-export function navigate(path: string): void {
-  window.history.pushState({}, '', path);
-  window.dispatchEvent(new PopStateEvent('popstate'));
 }
 `,
 
@@ -311,4 +313,4 @@ for (const [rel, content] of Object.entries(files)) {
   fs.writeFileSync(rel, content, 'utf8');
   console.log('WRITE ' + rel);
 }
-console.log('VQ-012: pages v2 created (6 files, ASCII-only).');
+console.log('VQ-012 fixed: 6 files regenerated with GoalService wired and DAY import removed.');

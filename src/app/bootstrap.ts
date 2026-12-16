@@ -8,6 +8,7 @@ import { MediaService } from '../application/media/media-service';
 import { CalendarService } from '../application/calendar/calendar-service';
 import { PomodoroService } from '../application/pomodoro/pomodoro-service';
 import { L } from '../features/ui/labels';
+import { registerServiceWorker } from '../infrastructure/pwa/register';
 
 export interface AppContext {
   db: VeroquestDB;
@@ -54,6 +55,7 @@ export async function bootstrap(): Promise<AppContext> {
   }
 
   ctx = { db, profileId, profiles, tasks, habits, goals, quests, media, calendar, pomodoro, nowISO, newId };
+  registerServiceWorker();
   return ctx;
 }
 

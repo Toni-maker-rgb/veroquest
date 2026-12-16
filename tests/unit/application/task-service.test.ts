@@ -179,7 +179,24 @@ describe('application/TaskService', () => {
     expect(p.level).toBe(2);
     await db.delete();
   });
-});
+    it('remove: задача удалена, история начислений и XP сохраняются', async () => {
+    const { db, service } = setup();
+    const t = await service.create('p1', draft());
+    await service.complete(t.id);
+    const r = await service.remove(t.id);
+    expect(r.removed).toBe(true);
+    expect(r.totalXp).toBe(30);
+    expect(await db.tasks.count()).toBe(0);
+    expect(await db.taskEvents.count()).toBe(1);
+    expect(await db.progressEvents.count()).toBe(1);
+    await db.delete();
+  });
+
+  it('remove: неизвестная задача отклоняется', async () => {
+    const { db, service } = setup();
+    await expect(service.remove('nope')).rejects.toThrow();
+    await db.delete();
+  });
 
   it('undo после повторного выполнения снимает новое начисление, а не старое', async () => {
     const { db, service } = setup();
@@ -191,6 +208,7 @@ describe('application/TaskService', () => {
     expect(r.changed).toBe(true);
     expect(r.task.status).toBe('active');
     expect(r.totalXp).toBe(0);
-    expect(await db.progressEvents.count()).toBe(4);
+       expect(await db.progressEvents.count()).toBe(4);
     await db.delete();
   });
+});

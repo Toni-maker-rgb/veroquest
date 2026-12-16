@@ -10,6 +10,7 @@ export async function renderTasksPage(
   clear(container);
   try {
     const view = await buildDashboard(ctx.db, ctx.profileId, ctx.nowISO());
+    const todayLocal = view.localDate;
     container.append(el('h1', undefined, L.tasks));
 
     const addRow = el('div', 'add-row');
@@ -41,11 +42,19 @@ export async function renderTasksPage(
       const row = el('li', t.doneToday ? 'row done' : 'row');
       row.append(el('span', 'row-title', truncateTitle(t.title)));
       for (const b of taskBadges(t)) row.append(badge(b, badgeKind(b)));
-      if (!t.doneToday) {
+      if (t.doneToday) {
+        row.append(button(L.undo, 'act', () => {
+          void ctx.tasks.undo(t.id, todayLocal).then(rerender);
+        }));
+      } else {
         row.append(button(L.complete, 'act', () => {
-          void ctx.tasks.complete(t.id).then(rerender);
+          void ctx.tasks.complete(t.id, todayLocal).then(rerender);
         }));
       }
+      row.append(button(L.delete, 'act', () => {
+        if (!confirm(L.confirmDelete)) return;
+        void ctx.tasks.remove(t.id).then(rerender);
+      }));
       list.append(row);
     }
     container.append(list);

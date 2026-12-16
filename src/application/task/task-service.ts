@@ -134,6 +134,13 @@ export class TaskService {
     return this.snapshot(result.task, true);
   }
 
+    async remove(taskId: string): Promise<{ removed: boolean; totalXp: number }> {
+    const task = await this.loadTask(taskId);
+    await this.db.tasks.delete(taskId);
+    const xp = totalXp(await this.loadProgress(task.profileId));
+    return { removed: true, totalXp: xp };
+  }
+
   async progressOf(profileId: string): Promise<{ totalXp: number; level: number }> {
     const xp = totalXp(await this.loadProgress(profileId));
     return { totalXp: xp, level: levelProgress(xp).level };

@@ -62,7 +62,7 @@ try {
 
 /* 5. Встроенный ключ лицензий */
 try {
-  const src = fs.readFileSync('src/security/licensing/licensing.ts', 'utf8');
+  const src = fs.readFileSync('draft/security/licensing/licensing.ts', 'utf8');
   const m = src.match(/\/\*VQ_PUB_START\*\/([\s\S]*?)\/\*VQ_PUB_END\*\//);
   if (!m) throw new Error('нет маркеров VQ_PUB_START/END');
   const k = JSON.parse(m[1]);

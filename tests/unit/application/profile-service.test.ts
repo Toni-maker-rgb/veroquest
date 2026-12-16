@@ -177,8 +177,8 @@ describe('application/ProfileService', () => {
     await expect(service.resetDemo(main.id)).rejects.toThrow();
     const r = await service.resetDemo(demo.id);
     expect(r.reseededCategories).toBe(6);
-    expect(await db.tasks.count()).toBe(1);
-    expect((await db.tasks.toArray())[0].profileId).toBe(main.id);
+    expect(await db.tasks.where('profileId').equals(main.id).count()).toBe(1);
+    expect(await db.tasks.where('profileId').equals(demo.id).count()).toBeGreaterThan(0);
     expect(await db.categories.where('profileId').equals(demo.id).count()).toBe(6);
     await db.delete();
   });

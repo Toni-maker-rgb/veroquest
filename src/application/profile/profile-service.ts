@@ -11,12 +11,13 @@ import {
   updateProfile
 } from '../../domain/profile/profile';
 import { seedSystemCategories } from '../../domain/category/category';
+import { seedDemoContent } from './demo-seed';
 import type { DemoResetResult, ProfileDeletionResult, ProfileServiceDeps } from './types';
 
 const ACTIVE_KEY = 'activeProfileId';
 
 export const PROFILE_SCOPED_TABLES = [
-  'tasks', 'habits', 'habitLogs', 'categories', 'quests', 'goals', 'journalEntries',
+  'tasks', 'taskEvents', 'habits', 'habitLogs', 'categories', 'quests', 'goals', 'journalEntries',
   'userAchievements', 'progressEvents', 'media', 'pomodoroSessions', 'settings', 'syncQueue'
 ];
 
@@ -69,9 +70,14 @@ export class ProfileService {
   async createDemo(): Promise<Profile> {
     const profile = createDemoProfile(this.deps.newId(), this.now());
     const categories = seedSystemCategories(profile.id, this.now());
-    await this.db.transaction('rw', [this.db.profiles, this.db.categories, this.db.metadata], async () => {
+      await this.db.transaction('rw', [
+      this.db.profiles, this.db.categories, this.db.metadata,
+      this.db.tasks, this.db.taskEvents, this.db.habits, this.db.habitLogs,
+      this.db.goals, this.db.journalEntries, this.db.progressEvents
+    ], async () => {
       await this.db.profiles.add(profile);
       await this.db.categories.bulkAdd(categories);
+      await seedDemoContent(this.db, profile.id, profile.settings.language, this.now(), this.deps.newId);
       const active = await this.getActiveProfileId();
       if (!active) await this.setActive(profile.id);
     });
@@ -120,6 +126,7 @@ export class ProfileService {
 
   private async purgeProfileData(id: string): Promise<void> {
     await this.db.tasks.where('profileId').equals(id).delete();
+    await this.db.taskEvents.where('profileId').equals(id).delete();
     await this.db.habits.where('profileId').equals(id).delete();
     await this.db.habitLogs.where('profileId').equals(id).delete();
     await this.db.categories.where('profileId').equals(id).delete();
@@ -140,7 +147,7 @@ export class ProfileService {
     planProfileDeletion(profiles, active, id, confirmed);
 
     await this.db.transaction('rw', [
-      this.db.profiles, this.db.tasks, this.db.habits, this.db.habitLogs,
+      this.db.profiles, this.db.taskEvents, this.db.tasks, this.db.habits, this.db.habitLogs,
       this.db.categories, this.db.quests, this.db.goals, this.db.journalEntries,
       this.db.userAchievements, this.db.progressEvents, this.db.media,
       this.db.pomodoroSessions, this.db.settings, this.db.syncQueue, this.db.metadata
@@ -168,13 +175,14 @@ export class ProfileService {
 
     const categories = seedSystemCategories(id, this.now());
     await this.db.transaction('rw', [
-      this.db.tasks, this.db.habits, this.db.habitLogs, this.db.categories,
+      this.db.tasks, this.db.taskEvents, this.db.habits, this.db.habitLogs, this.db.categories,
       this.db.quests, this.db.goals, this.db.journalEntries, this.db.userAchievements,
       this.db.progressEvents, this.db.media, this.db.pomodoroSessions,
       this.db.settings, this.db.syncQueue
     ], async () => {
       await this.purgeProfileData(id);
       await this.db.categories.bulkAdd(categories);
+      await seedDemoContent(this.db, id, existing.settings.language, this.now(), this.deps.newId);
     });
 
     return {

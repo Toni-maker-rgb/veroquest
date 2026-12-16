@@ -7,7 +7,7 @@ const jobs = [
     to: 'b64uBytes(m[2]),new TextEncoder().encode(m[1])'
   },
   {
-    file: 'src/security/licensing/licensing.ts',
+    file: 'draft/security/licensing/licensing.ts',
     re: /b64uDec\(m\[2\]\) as BufferSource\s*,\s*b64uDec\(m\[1\]\) as BufferSource/,
     to: 'b64uDec(m[2]) as BufferSource, new TextEncoder().encode(m[1]) as BufferSource'
   },

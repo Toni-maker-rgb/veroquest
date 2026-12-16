@@ -1,5 +1,8 @@
 import type { AppContext } from '../app/bootstrap';
 import { ExportService } from '../application/export/export-service';
+import { downloadBackup } from '../features/settings/backup';
+import { renderProfilesSection } from '../features/settings/profiles-section';
+import { renderProfileSettingsSection } from '../features/settings/profile-settings-section';
 import { clear, el, button, showError } from '../features/ui/dom';
 import { L } from '../features/ui/labels';
 
@@ -20,18 +23,7 @@ export async function renderSettingsPage(
     const exportSec = section(L.exportData);
     const exportBtn = button(L.downloadBackup, 'act', async () => {
       try {
-        const service = new ExportService(ctx.db, ctx.profileId);
-        const payload = await service.exportData();
-        const json = JSON.stringify(payload, null, 2);
-        const blob = new Blob([json], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'veroquest-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-        document.body.append(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+      await downloadBackup(ctx);
       } catch (err) {
         showError(container, L.loadError, err);
       }
@@ -64,44 +56,8 @@ export async function renderSettingsPage(
     });
     importSec.append(fileInput);
     container.append(importSec);
-
-    const deleteSec = section(L.dangerZone);
-    const deleteBtn = button(L.deleteProfile, 'act', async () => {
-      if (!confirm(L.confirmDelete)) return;
-      if (!confirm(L.confirmDeleteReally)) return;
-      try {
-        const tables = [
-          ctx.db.profiles, ctx.db.tasks, ctx.db.taskEvents, ctx.db.habits, ctx.db.habitLogs,
-          ctx.db.categories, ctx.db.quests, ctx.db.goals, ctx.db.progressEvents,
-          ctx.db.userAchievements, ctx.db.journalEntries, ctx.db.media, ctx.db.pomodoroSessions, ctx.db.settings
-        ];
-
-        await ctx.db.transaction('rw', tables, async () => {
-          await ctx.db.tasks.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.taskEvents.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.habits.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.habitLogs.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.categories.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.quests.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.goals.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.progressEvents.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.userAchievements.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.journalEntries.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.media.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.pomodoroSessions.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.settings.where('profileId').equals(ctx.profileId).delete();
-          await ctx.db.profiles.delete(ctx.profileId);
-        });
-        window.location.reload();
-      } catch (err) {
-        showError(container, L.loadError, err);
-      }
-    });
-    deleteBtn.style.background = 'var(--red)';
-    deleteBtn.style.color = '#fff';
-    deleteSec.append(deleteBtn);
-    container.append(deleteSec);
-
+    await renderProfilesSection(container, ctx);
+    await renderProfileSettingsSection(container, ctx);
   } catch (err) {
     showError(container, L.loadError, err);
   }

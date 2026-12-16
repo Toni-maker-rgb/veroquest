@@ -5,7 +5,7 @@ const keys = JSON.parse(fs.readFileSync('tools/pro-key.json', 'utf8'));
 const pub = JSON.stringify({ kty: keys.pub.kty, crv: keys.pub.crv, x: keys.pub.x, y: keys.pub.y });
 
 /* 1. Один ключ — в оба модуля (продакшен app/ и новая сборка src/) */
-for (const f of ['app/pro.js', 'src/security/licensing/licensing.ts']) {
+for (const f of ['app/pro.js', 'draft/security/licensing/licensing.ts']) {
   if (!fs.existsSync(f)) { console.log('SKIP ' + f + ' (нет файла)'); continue; }
   const s = fs.readFileSync(f, 'utf8');
   if (!MARK.test(s)) { console.error('FAIL ' + f + ': нет маркеров VQ_PUB_START/END — замени файл целиком'); process.exit(1); }

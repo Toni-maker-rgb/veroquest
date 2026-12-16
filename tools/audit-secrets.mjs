@@ -51,7 +51,7 @@ if (!fs.existsSync('tools/last-license.txt')) ok('last-license.txt отсутс�
 /* 5. Согласованность ключей: продакшен app/pro.js и новая сборка src/ */
 if (hasKey) {
   const keys = JSON.parse(fs.readFileSync('tools/pro-key.json', 'utf8'));
-  for (const f of ['app/pro.js', 'src/security/licensing/licensing.ts']) {
+  for (const f of ['app/pro.js', 'draft/security/licensing/licensing.ts']) {
     if (!fs.existsSync(f)) continue;
     const m = fs.readFileSync(f, 'utf8').match(MARK);
     if (!m) { fail(f + ': нет маркеров VQ_PUB_START/END'); continue; }

@@ -19,7 +19,7 @@ const sig = crypto.sign('sha256', Buffer.from(body, 'utf8'), {
 }).toString('base64url');
 const code = 'VQPRO2.' + body + '.' + sig;
 
-const embeddedSrc = fs.readFileSync('src/security/licensing/licensing.ts', 'utf8');
+const embeddedSrc = fs.readFileSync('draft/security/licensing/licensing.ts', 'utf8');
 const m = embeddedSrc.match(/\/\*VQ_PUB_START\*\/([\s\S]*?)\/\*VQ_PUB_END\*\//);
 const embedded = m ? JSON.parse(m[1]) : null;
 if (!embedded || embedded.x !== pub.x || embedded.y !== pub.y) {

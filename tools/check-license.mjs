@@ -19,7 +19,7 @@ const body = Buffer.from(m[1], 'utf8');
 console.log('Байт подписи: ' + sig.length + ' (норма 64)');
 
 let diskBad = false;
-for (const f of ['app/pro.js', 'src/security/licensing/licensing.ts']) {
+for (const f of ['app/pro.js', 'draft/security/licensing/licensing.ts']) {
   if (!fs.existsSync(f)) { console.log('SKIP ' + f); continue; }
   const mm = fs.readFileSync(f, 'utf8').match(MARK);
   const pub = mm ? JSON.parse(mm[1]) : null;

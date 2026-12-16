@@ -21,7 +21,7 @@ const same = (a, b) => !!(a && b && a.x === b.x && a.y === b.y);
 
 const code = fs.existsSync('tools/last-license.txt') ? fs.readFileSync('tools/last-license.txt', 'utf8').trim() : '';
 const appKey = embedded('app/pro.js');
-const srcKey = embedded('src/security/licensing/licensing.ts');
+const srcKey = embedded('draft/security/licensing/licensing.ts');
 
 console.log('ключ на диске (pro-key.json)   x:', disk.x.slice(0, 12));
 console.log('ключ в app/pro.js              x:', appKey && appKey.x ? appKey.x.slice(0, 12) : 'НЕТ КЛЮЧА');

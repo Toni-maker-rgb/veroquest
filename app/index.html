@@ -1521,7 +1521,7 @@ case 'undo':{const fn=undoFns[id];delete undoFns[id];const t2=e.target.closest('
 function hardReset(){try{localStorage.removeItem(SAVE);localStorage.removeItem(LOCK);sessionStorage.removeItem(SESS);}catch(e){}
 try{indexedDB.deleteDatabase('veroquest-vault');indexedDB.deleteDatabase('veroquest-media');}catch(e){}
 state=fresh();ui.drawer=null;ui.modal=null;ui.screen='today';ui.query='';ui.noteQuery='';ui.sel={};ui.syncCode='';ui.locked=false;
-seedDemo();save();toast(tx('Чистый лист. Играй честно.','A blank page. Play honestly.'),'ice');render();}
+state.demo=false;try{lastVault=Date.now();}catch(e){}save();toast(tx('Чистый лист. Играй честно.','A blank page. Play honestly.'),'ice');render();}
 function copyText(t){if(!t)return;
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('📋 '+tx('Скопировано','Copied'),'success')).catch(()=>fallbackCopy(t));
 else fallbackCopy(t);}
@@ -1561,10 +1561,10 @@ document.addEventListener('dragend',()=>{ui.drag=null;$$('.goal.dragover').forEa
 /* ── PWA ── */
 let deferredPrompt=null;
 function updateInstallBtn(){const b=$('#install-btn');if(!b)return;
-const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true||localStorage.getItem('veroquest.installed')==='1';
 b.hidden=!(deferredPrompt&&!standalone);}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;updateInstallBtn();});
-window.addEventListener('appinstalled',()=>{deferredPrompt=null;updateInstallBtn();toast(tx('🎉 Приложение установлено','🎉 App installed'),'success');});
+window.addEventListener('appinstalled',()=>{try{localStorage.setItem('veroquest.installed','1');}catch(e){}deferredPrompt=null;updateInstallBtn();toast(tx('🎉 Приложение установлено','🎉 App installed'),'success');});
 async function installPWA(){
 if(deferredPrompt){deferredPrompt.prompt();try{await deferredPrompt.userChoice;}catch(e){}deferredPrompt=null;updateInstallBtn();return;}
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -1610,6 +1610,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){try{localS
 boot();
 </script>
 <script src="pro.js"></script>
+<script src="pwa-ui.js"></script>
 <script src="sanitize.js"></script>
 <script src="tombstones.js"></script>
 </body>

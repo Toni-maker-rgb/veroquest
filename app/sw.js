@@ -4,7 +4,7 @@ const PRECACHE = [
   './', './index.html',
   './sanitize.js',
   './tombstones.js',
-  './pro.js', './wave2.js', './pro-pub.json', './manifest.json', './fonts.css',
+  './pro.js', './pwa-ui.js', './wave2.js', './pro-pub.json', './manifest.json', './fonts.css',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable.png', './icons/apple-touch-icon.png'
 ];

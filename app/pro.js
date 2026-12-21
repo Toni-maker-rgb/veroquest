@@ -43,9 +43,9 @@ if(seal(m[1]+PRO_SECRET)!==m[2])throw new Error(L('подпись VQPRO1 не с
 var p=JSON.parse(new TextDecoder().decode(b64uBytes(m[1])));
 if(!p||!p.id)throw new Error(L('пустое содержимое лицензии','empty payload'));
 return p;}
-function apply(p){
-try{if(typeof state!=='undefined'&&state&&'pro' in state)state.pro=p;}catch(e){}
-try{localStorage.setItem('veroquest.pro.v4',JSON.stringify(p));localStorage.setItem('veroquest.pro.v1',JSON.stringify(p));}catch(e){}
+function apply(p,code){
+try{if(typeof state!=='undefined'&&state)state.pro=p;}catch(e){}
+try{localStorage.setItem('veroquest.pro.v4',JSON.stringify(p));localStorage.setItem('veroquest.pro.v1',JSON.stringify(p));if(code)localStorage.setItem('veroquest.pro.code',code);}catch(e){}
 try{if(typeof save==='function')save();}catch(e){}
 try{if(typeof ui!=='undefined'&&ui)ui.modal=null;}catch(e){}
 if(typeof snd==='function')snd('goal');
@@ -61,7 +61,7 @@ if(!code){say(L('Вставь код лицензии или загрузи фа
 try{
 var p=code.indexOf('VQPRO2.')===0?await verifyV2(code):code.indexOf('VQPRO1.')===0?verifyV1(code):null;
 if(!p)throw new Error(L('код должен начинаться с VQPRO2. или VQPRO1.','code must start with VQPRO2. or VQPRO1.'));
-apply(p);return true;
+apply(p,code);return true;
 }catch(e){say(L('Лицензия отклонена: ','License rejected: ')+(e&&e.message||'error'));return false;}
 }
 window.activatePro=handle;
@@ -115,4 +115,17 @@ try{n=Object.keys(state.active||{}).length+(state.goals||[]).filter(function(g){
 if(n>0)navigator.setAppBadge(n);else navigator.clearAppBadge();
 }catch(e){}}
 setInterval(badge,5000);badge();
+
+(async function restore(){
+try{
+if(typeof state==='undefined'||!state)return;
+if(state.pro&&state.pro.id)return;
+var code=localStorage.getItem('veroquest.pro.code');
+if(!code)return;
+var p=await verifyV2(clean(code));
+state.pro=p;
+if(typeof save==='function')save();
+if(typeof render==='function')render();
+}catch(e){}
+})();
 })();

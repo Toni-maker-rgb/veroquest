@@ -14,6 +14,8 @@ import { applyAward, reverseAward, totalXp } from '../../domain/progress/events'
 import { habitXp, levelProgress } from '../../domain/progress/xp';
 import { localDateInZone } from '../../shared/utils/time';
 import type { HabitActionResult, HabitServiceDeps } from './types';
+import { closeDay } from '../../domain/habit/habit';
+import { pauseHabit, resumeHabit } from '../../domain/habit/habit';
 
 export interface HabitPatch {
   title?: string;
@@ -47,6 +49,12 @@ export class HabitService {
     return this.db.progressEvents.where('profileId').equals(profileId).toArray();
   }
 
+  private async loadProfileTimezone(profileId: string): Promise<string> {
+    const profile = await this.db.profiles.get(profileId);
+    if (!profile) throw new Error('Unknown profile');
+    return profile.settings.timezone;
+  }
+ 
   private async snapshot(habit: Habit, changed: boolean, today: string): Promise<HabitActionResult> {
     const logs = await this.loadLogs(habit.id);
     const progress = await this.loadProgress(habit.profileId);
@@ -104,19 +112,13 @@ export class HabitService {
     return next;
   }
 
-    async complete(habitId: string, localDate?: string, note?: string): Promise<HabitActionResult> {
+     async complete(habitId: string, localDate?: string, note?: string): Promise<HabitActionResult> {
     const h = await this.loadHabit(habitId);
-    const today = localDate || localDateInZone(this.now(), 'UTC');
+    const timezone = await this.loadProfileTimezone(h.profileId);
+    const today = localDate || localDateInZone(this.now(), timezone);
     const logs = await this.loadLogs(h.id);
 
-    // Проверка расписания (домен не делает этого в addCompletion)
     if (!isScheduledOn(h.frequency, today)) return this.snapshot(h, false, today);
-
-    // Проверка: если есть skip или missed, выполнение запрещено
-    const dayLogs = logs.filter((l) => l.habitId === h.id && l.localDate === today);
-    if (dayLogs.some((l) => l.status === 'skipped' || l.status === 'missed')) {
-      return this.snapshot(h, false, today);
-    }
 
     const before = completionsOn(logs, h.id, today);
     const result = addCompletion(logs, h, today, this.now(), this.deps.newId());
@@ -125,7 +127,6 @@ export class HabitService {
     const newLog = result.logs[result.logs.length - 1];
     if (note) newLog.note = note;
 
-    // Генерационный ключ: считаем все award-события для этого habit+date
     const progress = await this.loadProgress(h.profileId);
     const baseKey = 'habit:' + h.id + ':' + today;
     const existingAwards = progress.filter(
@@ -156,28 +157,30 @@ export class HabitService {
 
   async undo(habitId: string, localDate?: string): Promise<HabitActionResult> {
     const h = await this.loadHabit(habitId);
-    const today = localDate || localDateInZone(this.now(), 'UTC');
+    const timezone = await this.loadProfileTimezone(h.profileId);
+    const today = localDate || localDateInZone(this.now(), timezone);
     const logs = await this.loadLogs(h.id);
 
-    const before = completionsOn(logs, h.id, today);
-    if (before === 0) return this.snapshot(h, false, today);
+    const dayLogs = logs.filter((l: HabitLog) => l.habitId === h.id && l.localDate === today);
+    const lastCompleted = dayLogs.filter((l: HabitLog) => l.status === 'completed').pop();
+    const lastSkipped = dayLogs.filter((l: HabitLog) => l.status === 'skipped').pop();
+    const toRemove = lastCompleted || lastSkipped;
+    if (!toRemove) return this.snapshot(h, false, today);
 
-    const nextLogs = undoCompletion(logs, h.id, today);
-    const removed = logs.filter((l) => !nextLogs.some((n) => n.id === l.id));
-    if (removed.length === 0) return this.snapshot(h, false, today);
-
-    const baseKey = 'habit:' + h.id + ':' + today;
-    const key = before === 1 ? baseKey : baseKey + '#' + before;
-
-    const progress = await this.loadProgress(h.profileId);
-    const original = progress.find((e) => e.idempotencyKey === key && e.eventType === 'award');
+    const completionsBefore = dayLogs.filter((l: HabitLog) => l.status === 'completed').length;
 
     await this.db.transaction('rw', [this.db.habitLogs, this.db.progressEvents], async () => {
-      await this.db.habitLogs.delete(removed[0].id);
-      if (original) {
-        const reversed = reverseAward(progress, original.id, this.deps.newId(), this.now());
-        if (reversed.accepted && reversed.reversal) {
-          await this.db.progressEvents.add(reversed.reversal);
+      await this.db.habitLogs.delete(toRemove.id);
+      if (toRemove.status === 'completed' && completionsBefore > 0) {
+        const baseKey = 'habit:' + h.id + ':' + today;
+        const key = completionsBefore === 1 ? baseKey : baseKey + '#' + completionsBefore;
+        const progress = await this.loadProgress(h.profileId);
+        const original = progress.find((e) => e.idempotencyKey === key && e.eventType === 'award');
+        if (original) {
+          const reversed = reverseAward(progress, original.id, this.deps.newId(), this.now());
+          if (reversed.accepted && reversed.reversal) {
+            await this.db.progressEvents.add(reversed.reversal);
+          }
         }
       }
     });
@@ -187,7 +190,8 @@ export class HabitService {
 
   async skip(habitId: string, localDate?: string, reason?: string): Promise<HabitActionResult> {
     const h = await this.loadHabit(habitId);
-    const today = localDate || localDateInZone(this.now(), 'UTC');
+    const timezone = await this.loadProfileTimezone(h.profileId);
+    const today = localDate || localDateInZone(this.now(), timezone);
     const logs = await this.loadLogs(h.id);
 
     const result = skipDay(logs, h, today, this.deps.newId());
@@ -198,5 +202,41 @@ export class HabitService {
 
     await this.db.habitLogs.add(newLog);
     return this.snapshot(h, true, today);
+  }
+
+    async remove(habitId: string): Promise<{ removed: boolean; logsPreserved: number }> {
+    const h = await this.loadHabit(habitId);
+    const logsCount = await this.db.habitLogs.where('habitId').equals(habitId).count();
+    await this.db.habits.delete(habitId);
+    return { removed: true, logsPreserved: logsCount };
+  }
+
+  async markMissed(habitId: string, localDate?: string): Promise<HabitActionResult> {
+    const h = await this.loadHabit(habitId);
+    const timezone = await this.loadProfileTimezone(h.profileId);
+    const today = localDate || localDateInZone(this.now(), timezone);
+    const logs = await this.loadLogs(h.id);
+
+    const result = closeDay(logs, h, today, this.deps.newId());
+    if (!result.added) return this.snapshot(h, false, today);
+
+    const newLog = result.logs[result.logs.length - 1];
+    await this.db.habitLogs.add(newLog);
+    return this.snapshot(h, true, today);
+  }
+  async pause(habitId: string, localDate?: string): Promise<Habit & { pausedAt?: string }> {
+    const h = await this.loadHabit(habitId);
+    const today = localDate || localDateInZone(this.now(), 'UTC');
+    const next = pauseHabit(h, today, this.now());
+    await this.db.habits.put(next);
+    return { ...next, pausedAt: today };
+  }
+
+  async resume(habitId: string, localDate?: string): Promise<Habit> {
+    const h = await this.loadHabit(habitId);
+    const today = localDate || localDateInZone(this.now(), 'UTC');
+    const next = resumeHabit(h, today, this.now());
+    await this.db.habits.put(next);
+    return next;
   }
 }

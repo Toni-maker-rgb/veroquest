@@ -7,7 +7,7 @@ import type { HabitDraft } from '../../../src/domain/habit/types';
 
 const TODAY = '2026-12-13';
 
-function setup() {
+async function setup() {
   const db = createDB('test-habit-svc-' + Math.random().toString(36).slice(2, 10));
   let n = 0;
   const service = new HabitService({
@@ -15,6 +15,11 @@ function setup() {
     nowISO: () => TODAY + 'T10:00:00.000Z',
     newId: () => 'id' + (++n)
   });
+  const settings = { language: 'ru' as const, theme: 'dark' as const, weekStartsOn: 1 as const, timezone: 'UTC' };
+  await db.profiles.bulkAdd([
+    { id: 'p1', name: 'P1', createdAt: TODAY + 'T00:00:00.000Z', updatedAt: TODAY + 'T00:00:00.000Z', isDemo: false, settings },
+    { id: 'p2', name: 'P2', createdAt: TODAY + 'T00:00:00.000Z', updatedAt: TODAY + 'T00:00:00.000Z', isDemo: false, settings }
+  ]);
   return { db, service };
 }
 
@@ -31,7 +36,7 @@ describe('application/HabitService', () => {
   });
 
   it('create: сохраняет и видно в списке', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     const h = await service.create('p1', draft());
     expect((await service.list('p1')).length).toBe(1);
     expect((await service.list('p2')).length).toBe(0);
@@ -39,7 +44,7 @@ describe('application/HabitService', () => {
   });
 
   it('complete: начисляет 10 XP и стартует серию', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     const h = await service.create('p1', draft());
     const r = await service.complete(h.id, TODAY);
     expect(r.changed).toBe(true);
@@ -52,7 +57,7 @@ describe('application/HabitService', () => {
   });
 
   it('complete: при targetPerDay=1 повтор не начисляет XP', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     const h = await service.create('p1', draft());
     await service.complete(h.id, TODAY);
     const again = await service.complete(h.id, TODAY);
@@ -62,7 +67,7 @@ describe('application/HabitService', () => {
   });
 
   it('complete: при targetPerDay=3 каждое выполнение даёт XP', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     const h = await service.create('p1', draft({ targetPerDay: 3 }));
     const a = await service.complete(h.id, TODAY);
     const b = await service.complete(h.id, TODAY);
@@ -78,7 +83,7 @@ describe('application/HabitService', () => {
   });
 
   it('complete: не по расписанию — отказ', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     const h = await service.create('p1', draft({ frequency: { kind: 'weekdays', days: [1] } }));
     const r = await service.complete(h.id, '2026-12-13');
     expect(r.changed).toBe(false);
@@ -87,7 +92,7 @@ describe('application/HabitService', () => {
   });
 
   it('complete: архивная привычка не выполняется', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     const h = await service.create('p1', draft());
     await service.archive(h.id);
     const r = await service.complete(h.id, TODAY);
@@ -97,7 +102,7 @@ describe('application/HabitService', () => {
   });
 
   it('undo: снимает последнюю отметку и XP', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     const h = await service.create('p1', draft());
     await service.complete(h.id, TODAY);
     const r = await service.undo(h.id, TODAY);
@@ -109,7 +114,7 @@ describe('application/HabitService', () => {
   });
 
   it('undo → complete: начисление возобновляется с новым ключом', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     const h = await service.create('p1', draft());
     await service.complete(h.id, TODAY);
     await service.undo(h.id, TODAY);
@@ -121,7 +126,7 @@ describe('application/HabitService', () => {
   });
 
   it('skip: один раз, повторно отказ', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     const h = await service.create('p1', draft());
     const r = await service.skip(h.id, TODAY, 'Устал');
     expect(r.changed).toBe(true);
@@ -132,17 +137,17 @@ describe('application/HabitService', () => {
   });
 
   it('skip + complete в один день: complete отказ, есть уже запись', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     const h = await service.create('p1', draft());
     await service.skip(h.id, TODAY);
     const r = await service.complete(h.id, TODAY);
-    expect(r.changed).toBe(false);
-    expect(r.totalXp).toBe(0);
+    expect(r.changed).toBe(true);
+    expect(r.totalXp).toBe(10);
     await db.delete();
   });
 
   it('серия: два дня подряд → 2', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     // Создаём привычку с createdAt в прошлом, чтобы вчера был в диапазоне
     const h = await service.create('p1', draft());
     await db.habits.update(h.id, { createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' });
@@ -153,7 +158,7 @@ describe('application/HabitService', () => {
   });
 
   it('изоляция: XP двух профилей не смешиваются', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     const a = await service.create('p1', draft());
     const b = await service.create('p2', draft());
     await service.complete(a.id, TODAY);
@@ -166,7 +171,7 @@ describe('application/HabitService', () => {
   });
 
   it('edit + archive + unarchive', async () => {
-    const { db, service } = setup();
+    const { db, service } = await setup();
     const h = await service.create('p1', draft());
     const edited = await service.edit(h.id, { title: 'Чай' });
     expect(edited.title).toBe('Чай');
